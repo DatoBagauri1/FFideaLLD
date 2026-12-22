@@ -1,6 +1,8 @@
+import os
 from datetime import datetime, time, timedelta
 from decimal import Decimal
 
+from django.apps import apps
 from django.conf import settings
 from django.contrib.auth.models import Group
 from django.core.management.base import BaseCommand, CommandError
@@ -31,10 +33,17 @@ STAGES = ["work", "diagnostics", "work", "qc", "work", "checkin", "work", "diagn
 class Command(BaseCommand):
     help = "Seed one Tbilisi demo day with 103 appointments. Safe to repeat."
 
+    def add_arguments(self, parser):
+        parser.add_argument("--if-empty", action="store_true",
+                            help="Do nothing if any workshop data exists. Required outside development.")
+
     @transaction.atomic
     def handle(self, **options):
-        if not settings.DEBUG:
-            raise CommandError("Demo seeding is available only in development.")
+        if not settings.DEBUG and not (options["if_empty"] and os.getenv("MOTIONCARE_SEED_DEMO") == "1"):
+            raise CommandError("Outside development, set MOTIONCARE_SEED_DEMO=1 and pass --if-empty.")
+        if options["if_empty"] and any(model.objects.exists() for model in apps.get_app_config("operations").get_models()):
+            self.stdout.write("Workshop data exists. Seeding skipped.")
+            return
         for name in ("Managers", "Mechanics"):
             Group.objects.get_or_create(name=name)
         for n in range(1, 26):

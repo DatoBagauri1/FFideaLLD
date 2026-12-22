@@ -327,4 +327,7 @@ def media(request, pk, token=None):
     report = get_object_or_404(rows, appointment__token=token) if token else get_object_or_404(rows)
     if not report.media or report.expired:
         raise Http404
-    return FileResponse(report.media.open("rb"))
+    try:
+        return FileResponse(report.media.open("rb"))
+    except FileNotFoundError:  # Hosts without a persistent disk drop uploads on restart.
+        raise Http404

@@ -1,0 +1,39 @@
+# Render Blueprint: https://render.com/docs/blueprint-spec
+databases:
+  - name: motioncare-db
+    plan: free
+    region: frankfurt
+    databaseName: motioncare
+    user: motioncare
+    ipAllowList: []  # Reachable only from services on the private network.
+
+services:
+  - type: web
+    name: motioncare
+    runtime: python
+    plan: free
+    region: frankfurt
+    buildCommand: bash build.sh
+    startCommand: gunicorn motioncare.wsgi:application --bind 0.0.0.0:$PORT --threads 4
+    healthCheckPath: /login/
+    envVars:
+      - key: DJANGO_DEBUG
+        value: "0"
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: MOTIONCARE_SEED_DEMO  # Fills an empty database once. Set to "0" for real use.
+        value: "1"
+      - key: DJANGO_SUPERUSER_USERNAME
+        value: manager
+      - key: DJANGO_SUPERUSER_PASSWORD  # Read the generated value in the Render dashboard.
+        generateValue: true
+      - key: POSTGRES_DB
+        fromDatabase: {name: motioncare-db, property: database}
+      - key: POSTGRES_USER
+        fromDatabase: {name: motioncare-db, property: user}
+      - key: POSTGRES_PASSWORD
+        fromDatabase: {name: motioncare-db, property: password}
+      - key: POSTGRES_HOST
+        fromDatabase: {name: motioncare-db, property: host}
+      - key: POSTGRES_PORT
+        fromDatabase: {name: motioncare-db, property: port}

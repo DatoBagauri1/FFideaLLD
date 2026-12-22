@@ -3,11 +3,13 @@ from datetime import timedelta
 from decimal import Decimal
 from io import StringIO
 from pathlib import Path
+from unittest.mock import patch
+import os
 import re
 
 from django.conf import settings
 from django.contrib.auth.models import Group, User
-from django.core.management import call_command
+from django.core.management import CommandError, call_command
 from django.test import Client, TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
@@ -168,3 +170,41 @@ class MotionCareTests(TestCase):
         self.assertEqual(self.client.get(qr).status_code, 404)
         self.client.get("/set-language/ka/")
         self.assertContains(self.client.get(scan), "საშვი გამოყენებულია")
+
+    def test_missing_upload_is_not_found(self):
+        report = DiagnosticReport.objects.create(appointment=self.job, title="Lost", description="Lost",
+                                                 severity="ok", media="findings/missing.jpg")
+        self.assertEqual(self.client.get(reverse("portal-media", args=[self.job.token, report.pk])).status_code, 404)
+
+
+class HostingCommandTests(TestCase):
+    """The test runner sets DEBUG=False, as on the hosted site."""
+
+    def seed(self, **options):
+        out = StringIO()
+        call_command("seed_motioncare", stdout=out, **options)
+        return out.getvalue()
+
+    def test_hosted_seed_needs_opt_in_and_an_empty_database(self):
+        with patch.dict(os.environ):
+            os.environ.pop("MOTIONCARE_SEED_DEMO", None)
+            self.assertRaises(CommandError, self.seed, if_empty=True)
+            os.environ["MOTIONCARE_SEED_DEMO"] = "1"
+            self.assertRaises(CommandError, self.seed)
+            self.assertEqual(Appointment.objects.count(), 0)
+            self.assertIn("Seeded 103", self.seed(if_empty=True))
+            self.assertIn("skipped", self.seed(if_empty=True))
+            self.assertEqual(Appointment.objects.count(), 103)
+
+    def test_seed_never_touches_existing_data(self):
+        Bay.objects.create(number=1, zone="express")
+        with patch.dict(os.environ, MOTIONCARE_SEED_DEMO="1"):
+            self.assertIn("skipped", self.seed(if_empty=True))
+        self.assertEqual((Bay.objects.count(), Mechanic.objects.count()), (1, 0))
+
+    def test_ensure_admin_creates_once_and_keeps_password(self):
+        for password in ("first-Pass-9921", "second-Pass-9921"):
+            with patch.dict(os.environ, DJANGO_SUPERUSER_USERNAME="boss", DJANGO_SUPERUSER_PASSWORD=password):
+                call_command("ensure_admin", stdout=StringIO())
+        user = User.objects.get()
+        self.assertTrue(user.is_superuser and user.check_password("first-Pass-9921"))

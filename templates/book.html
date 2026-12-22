@@ -17,7 +17,7 @@
         <label>{% t 'Make and model' %}<input name="model" x-model="vehicle" required maxlength="90" placeholder="Toyota RAV4" value="{{ form.model.value|default:'' }}"></label>
         <label>{% t 'Registration plate' %}<input name="plate" required maxlength="15" placeholder="AB-123-CD" value="{{ form.plate.value|default:'' }}"></label>
         <label>{% t 'Full name' %}<input name="name" required maxlength="100" autocomplete="name" placeholder="{% t 'Your name' %}" value="{{ form.name.value|default:'' }}"></label>
-        <label>{% t 'Mobile number' %}<input name="phone" type="tel" required maxlength="26" autocomplete="tel" placeholder="+995 555 123 456" pattern="[+]?[0-9][0-9 ()\-]{6,25}" value="{{ form.phone.value|default:'' }}"></label>
+        <label>{% t 'Mobile number' %}<input name="phone" type="tel" required maxlength="26" autocomplete="tel" placeholder="+995 555 123 456" pattern="[+]?[0-9][0-9 \(\)\-]{6,25}" value="{{ form.phone.value|default:'' }}"></label>
       </div>
       <p class="hint">{% icon 'shield-check' 17 %} {% t 'Your private tracking link opens in the browser. No app required.' %}</p>
     </div>

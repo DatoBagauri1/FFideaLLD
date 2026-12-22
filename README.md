@@ -41,6 +41,21 @@ Open [the dashboard](http://127.0.0.1:8000/dashboard/). SQLite needs no addition
 - Outside development, set `DJANGO_DEBUG=0`, a strong `DJANGO_SECRET_KEY` and comma-separated `DJANGO_ALLOWED_HOSTS`. Serve over HTTPS, run `collectstatic`, and keep uploads private. Setting `POSTGRES_DB` enables PostgreSQL with `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_HOST`, `POSTGRES_PORT` and `PGSSLMODE`.
 - Schedule `python manage.py maintain_motioncare` to process due reminders and purge 30-day media. For optional workers, install `celery[redis]`, set `CELERY_BROKER_URL`, and run Celery worker and beat with `-A motioncare.celery`. The local fallback uses synchronous image compression and simulated transport. Payments, SMS, warehouse and ERP delivery need real provider integrations before commercial use.
 
+## Host on Render
+
+`render.yaml` describes the web service and its PostgreSQL database. `build.sh` installs packages, collects static files, migrates, seeds and creates the first manager. All steps are safe to repeat on each deploy.
+
+1. Push the project to GitHub. In Render, choose **New > Blueprint** and select the repository.
+2. After the deploy, open the service's **Environment** page and copy the generated `DJANGO_SUPERUSER_PASSWORD`. Sign in at `/login/` as `manager`.
+3. Add mechanic accounts in `/admin/` and assign them to the `Mechanics` group.
+
+- The hosted site has no anonymous manager preview. Customers can book and track visits without an account.
+- `MOTIONCARE_SEED_DEMO=1` seeds the sample day only when there is no workshop data. Existing records are never changed. Set it to `0` before the first deploy for real use. Sample visits belong to the day of the first deploy, so choose the 7 or 30 day range later.
+- `DJANGO_SUPERUSER_USERNAME` and `DJANGO_SUPERUSER_PASSWORD` only create a missing user. Change an existing password in `/admin/`.
+- The Render hostname is trusted automatically. For a custom domain, set `DJANGO_ALLOWED_HOSTS=example.com` and `DJANGO_CSRF_TRUSTED_ORIGINS=https://example.com`.
+- Free plan limits: the service sleeps after 15 idle minutes, uploaded photos are lost on restart or redeploy, and the free database expires after 30 days. A paid service can keep uploads by setting `MEDIA_ROOT` to a persistent disk path.
+- `Procfile` runs the same server on Heroku-style hosts. Set the `DJANGO_*` and `POSTGRES_*` variables there. For a local throwaway database, set `SQLITE_PATH` and `MEDIA_ROOT`.
+
 ## Record the Georgian demos
 
 With the seeded development server running at `http://127.0.0.1:8000`, use a second terminal in the activated environment (Python 3.11+).
@@ -54,3 +69,7 @@ python record_demos.py --combined
 The script records fresh Georgian sessions at 1280 × 720 and writes the role videos and measured durations to `demo_videos/`. Omit `--combined` to skip the joined cut. FFmpeg from PATH or the optional `imageio-ffmpeg` package adds MP4 copies. Playwright alone records the separate WebMs.
 
 Use a local demo database with an available express bay, the seeded sample inspection, brake pads in stock and the standard 10% discount. Each run creates a new demo visit. Reception checks it in and shares three findings. The customer and dispatcher videos follow the same job concurrently, including approval, deferral, QC, simulated payment and feedback. The manager records a simulated warehouse escalation. The app retains the completed visit, inventory change and event history. Successful runs replace the named recordings.
+
+### One continuous walkthrough
+
+`python record_full_workflow.py` records the whole story, from the welcome guide to the language switch, as `demo_videos/motioncare_full_workflow.webm` and `.mp4`, with step times in `chapters.txt`. It needs `playwright` and FFmpeg, but no running server: it starts its own copy with a throwaway database and deletes it afterwards. That copy uses a demo clock (booking at 08:45, arrival at 15:00) so the visit counts in the same day's KPIs. Add `--base-url http://127.0.0.1:8000` to record a running server on the real clock instead. This leaves one completed visit in its database.
