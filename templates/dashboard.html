@@ -13,7 +13,7 @@
 </div>
 {% include 'parts/tip.html' %}
 <div class="dashboard">
-  <div hx-get="{% url 'metrics' %}?days={{ days }}" hx-trigger="every 15s" hx-swap="innerHTML">{% include 'parts/cards.html' %}</div>
+  <div hx-get="{% url 'metrics' %}?days={{ days }}" hx-trigger="every 15s [!document.hidden]" hx-swap="innerHTML">{% include 'parts/cards.html' %}</div>
   <div class="graphs">
     <section class="panel graph">
       <div class="panel-title"><h2>{% t 'Daily load distribution' %}</h2><span class="meta">{% icon 'car-front' 17 %} {% t '103 cars/day' %}</span></div>
@@ -27,6 +27,6 @@
       <div class="plot"><canvas id="profitChart" role="img" aria-label="{% t 'EBITDA. 2026 minus 450 thousand, 2027 plus 184 thousand, 2028 plus 892 thousand GEL.' %}"></canvas></div>
     </section>
   </div>
-  <div hx-get="{% url 'workshop' %}?strip=1" hx-trigger="every 8s" hx-swap="innerHTML">{% include 'parts/strip.html' %}</div>
+  <div hx-get="{% url 'workshop' %}?strip=1" hx-trigger="every 8s [!document.hidden]" hx-swap="innerHTML">{% include 'parts/strip.html' %}</div>
 </div>
 {% endblock %}

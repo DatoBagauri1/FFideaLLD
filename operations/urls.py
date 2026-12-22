@@ -17,6 +17,7 @@ urlpatterns = [
     path("workshop/media/<int:pk>/", views.media, name="media"),
     path("pickup/<uuid:key>/", views.pickup, name="pickup"),
     path("appointments/", views.appointments, name="appointments"),
+    path("api/maintain/", views.maintain, name="maintain"),
     path("api/eta/", views.estimate, name="estimate"),
     path("book/", views.booking, name="book"),
     path("portal/", views.demo_portal, name="demo-portal"),

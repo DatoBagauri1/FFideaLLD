@@ -3,6 +3,7 @@ from datetime import timedelta
 from io import BytesIO
 
 import qrcode
+from django.conf import settings
 from django.contrib import messages
 from django.db import transaction
 from django.db.models import Q
@@ -10,6 +11,7 @@ from django.http import FileResponse, Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.crypto import constant_time_compare
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_POST
@@ -198,6 +200,15 @@ def appointments(request):
         rows = rows.filter(status=status)
     return render(request, "appointments.html", {"page":"appointments", "jobs":rows[:200],
                   "query":query, "status":status, "stages":Stage.choices, "bays":board_data()["bays"]})
+
+
+@never_cache
+def maintain(request):
+    """Daily cleanup on hosts without a scheduler process. Vercel Cron sends CRON_SECRET as a bearer token."""
+    expected = f"Bearer {settings.CRON_SECRET}"
+    if not settings.CRON_SECRET or not constant_time_compare(request.headers.get("Authorization", ""), expected):
+        return HttpResponse(status=401)
+    return HttpResponse(f"Purged {tasks.maintain()} inspection records' media.", content_type="text/plain")
 
 
 class EstimateInput(serializers.Serializer):

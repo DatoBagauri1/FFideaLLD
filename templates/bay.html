@@ -14,14 +14,14 @@
       <button class="btn primary">{% icon 'check' 17 %}{% if job.status == 'checkin' %}{% t 'Start diagnostics' %}{% elif job.status == 'diagnostics' %}{% t 'Start work' %}{% elif job.status == 'work' %}{% t 'Start quality check' %}{% else %}{% t 'Mark ready' %}{% endif %}</button></form>
     </section>
     <section class="panel"><h2>{% t 'Inspection findings' %}</h2>
-      <div hx-get="{% url 'bay' bay.number %}" hx-trigger="every 4s">{% include 'parts/decisions.html' %}</div>
+      <div hx-get="{% url 'bay' bay.number %}" hx-trigger="every 4s [!document.hidden]">{% include 'parts/decisions.html' %}</div>
     </section>
   </div>
   <form class="panel stack" method="post" action="{% url 'finding' bay.number %}" enctype="multipart/form-data">
     {% csrf_token %}<input type="hidden" name="job" value="{{ job.pk }}">
     <h2>{% t 'Add a finding' %}</h2>{{ form.non_field_errors }}
     <div class="fields">
-    {% for field in form %}<label class="{% if field.name == 'description' or field.name == 'media' or field.name == 'media_url' or field.name == 'part' %}wide{% endif %}">{{ field.label|tr:lang }}{% if 'cost' in field.name %} ({% t 'GEL' %}){% endif %}{% if field.name == 'media' %} · {% t 'Photo or video up to 20 MB' %}{% endif %}{% if field.name == 'media' %}<span class="file-choice" x-data="{filename:''}"><span class="btn">{% t 'Choose file' %}</span><span x-text="filename||mc.labels.noFile"></span><span @change="filename=$event.target.files[0]?.name||''">{{ field }}</span></span>{% else %}{{ field }}{% endif %}{% for err in field.errors %}<span class="errorlist">{{ err|tr:lang }}</span>{% endfor %}</label>{% endfor %}
+    {% for field in form %}<label class="{% if field.name == 'description' or field.name == 'media' or field.name == 'media_url' or field.name == 'part' %}wide{% endif %}">{{ field.label|tr:lang }}{% if 'cost' in field.name %} ({% t 'GEL' %}){% endif %}{% if field.name == 'media' %} · {% t 'Photo or video up to {0} MB' form.max_upload_mb %}{% endif %}{% if field.name == 'media' %}<span class="file-choice" x-data="{filename:''}"><span class="btn">{% t 'Choose file' %}</span><span x-text="filename||mc.labels.noFile"></span><span @change="filename=$event.target.files[0]?.name||'';mc.fitUpload($event.target)">{{ field }}</span></span>{% else %}{{ field }}{% endif %}{% for err in field.errors %}<span class="errorlist">{{ err|tr:lang }}</span>{% endfor %}</label>{% endfor %}
     </div><button class="btn primary">{% icon 'send' 16 %} {% t 'Share with customer' %}</button>
   </form>
 </div>

@@ -1,4 +1,5 @@
 from django import forms
+from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.core.validators import RegexValidator
 from PIL import Image, UnidentifiedImageError
@@ -19,6 +20,9 @@ class BookingForm(forms.Form):
 class FindingForm(forms.ModelForm):
     def __init__(self, *args, lang=DEFAULT_LANGUAGE, **kwargs):
         super().__init__(*args, **kwargs)
+        self.lang = lang
+        self.max_upload_mb = settings.MAX_UPLOAD_MB
+        self.fields["media"].widget.attrs["data-max-mb"] = self.max_upload_mb
         part = self.fields["part"]
         part.empty_label = translate("Labor only", lang)
         part.label_from_instance = lambda obj: translate(
@@ -48,8 +52,8 @@ class FindingForm(forms.ModelForm):
         upload = self.cleaned_data["media"]
         if not upload:
             return upload
-        if upload.size > 20*1024*1024:
-            raise ValidationError("Files must be under 20 MB.")
+        if upload.size > self.max_upload_mb*1024*1024:
+            raise ValidationError(translate("Files must be under {0} MB.", self.lang, self.max_upload_mb))
         ext = upload.name.lower().split(".")[-1]
         header = upload.read(16)
         upload.seek(0)

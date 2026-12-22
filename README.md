@@ -38,8 +38,33 @@ Open [the dashboard](http://127.0.0.1:8000/dashboard/). SQLite needs no addition
 - `motioncare/` contains settings, routing, ASGI/WSGI and the optional Celery app. `operations/` contains models, migrations, permissions, services, forms, views, metrics, background jobs, template helpers and management commands.
 - `templates/` and `templates/parts/` hold complete pages and HTMX responses. `static/` holds styles, scripts and [sample artwork](ASSETS.md). Core JS and Georgian font fallback are local. The demo also loads Tailwind and Google Fonts via CDN.
 - For real staff access, set `MOTIONCARE_DEMO=0`, run `python manage.py createsuperuser` and assign users to the `Managers` or `Mechanics` group via Django admin. Use `/login/`. Customer links are private bearer URLs.
-- Outside development, set `DJANGO_DEBUG=0`, a strong `DJANGO_SECRET_KEY` and comma-separated `DJANGO_ALLOWED_HOSTS`. Serve over HTTPS, run `collectstatic`, and keep uploads private. Setting `POSTGRES_DB` enables PostgreSQL with `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_HOST`, `POSTGRES_PORT` and `PGSSLMODE`.
+- Outside development, set `DJANGO_DEBUG=0`, a strong `DJANGO_SECRET_KEY` and comma-separated `DJANGO_ALLOWED_HOSTS`. Serve over HTTPS, run `collectstatic`, and keep uploads private. For PostgreSQL, set `DATABASE_URL`, or `POSTGRES_DB` with `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_HOST`, `POSTGRES_PORT` and `PGSSLMODE`.
 - Schedule `python manage.py maintain_motioncare` to process due reminders and purge 30-day media. For optional workers, install `celery[redis]`, set `CELERY_BROKER_URL`, and run Celery worker and beat with `-A motioncare.celery`. The local fallback uses synchronous image compression and simulated transport. Payments, SMS, warehouse and ERP delivery need real provider integrations before commercial use.
+
+## Host on Vercel (free)
+
+Vercel runs the site as a function without a permanent disk, so visits and uploads live in a free Neon PostgreSQL database. `vercel.json` sets the build, the Frankfurt region and a daily cleanup. `build.sh vercel` migrates, seeds and creates the first manager on each production deploy.
+
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FDatoBagauri1%2FFFideaLLD&project-name=motioncare&repository-name=motioncare&env=DJANGO_SECRET_KEY%2CDJANGO_SUPERUSER_USERNAME%2CDJANGO_SUPERUSER_PASSWORD%2CMOTIONCARE_SEED_DEMO%2CCRON_SECRET&envDefaults=%7B%22DJANGO_SUPERUSER_USERNAME%22%3A%22manager%22%2C%22MOTIONCARE_SEED_DEMO%22%3A%221%22%7D&envDescription=Use%20long%20random%20values%20for%20the%20secret%20key%2C%20the%20password%20and%20the%20cron%20secret.&stores=%5B%7B%22type%22%3A%22integration%22%2C%22integrationSlug%22%3A%22neon%22%2C%22productSlug%22%3A%22neon%22%2C%22protocol%22%3A%22storage%22%7D%5D)
+
+The button copies the repository to your own GitHub account and asks for the database and the variables below. To deploy this repository itself, its **owner** imports it at [vercel.com/new](https://vercel.com/new), connects **Storage > Neon** (region Frankfurt) to the project and adds the variables. Vercel does not let collaborators import a repository from a personal account.
+
+| Variable | Value |
+| --- | --- |
+| `DATABASE_URL` | Set by the Neon connection |
+| `DJANGO_SECRET_KEY` | A long random value |
+| `DJANGO_SUPERUSER_USERNAME`, `DJANGO_SUPERUSER_PASSWORD` | The first manager's sign-in for `/login/` |
+| `MOTIONCARE_SEED_DEMO` | `1` fills an empty database with the sample day. Use `0` for real use |
+| `CRON_SECRET` | A random value of letters and numbers, at least 16 long. Without it the daily cleanup is refused |
+
+`python -c "import secrets; print(secrets.token_urlsafe(50))"` prints a suitable random value.
+
+- Variables take effect on the next deploy. If the first build stops with `Set DATABASE_URL` or `Set DJANGO_SECRET_KEY`, add the value and choose **Redeploy**.
+- Uploads are limited to 4 MB because Vercel refuses larger requests. Bigger photos are shrunk in the browser first. Bigger videos need an HTTPS link.
+- `/api/maintain/` runs once a day, the most the free plan allows. It purges 30-day media and processes due reminders.
+- Pages stop refreshing while their tab is hidden, which saves free function and database time. The database sleeps after 5 idle minutes, so the first visit afterwards is slower.
+- Preview deployments never migrate or seed. Give them their own database by turning on preview branches in the Neon connection.
+- The free Hobby plan is for personal or non-commercial use. Accounts, sample data and custom domains otherwise work as described for Render below. The production domain is trusted automatically.
 
 ## Host on Render
 

@@ -1,0 +1,14 @@
+# Not needed on the server
+demo_videos/
+record_demos.py
+record_full_workflow.py
+render.yaml
+Procfile
+# Local only. The Vercel CLI does not read .gitignore.
+.venv/
+.env
+*.sqlite3*
+media/
+staticfiles/
+.test-artifacts/
+*.log

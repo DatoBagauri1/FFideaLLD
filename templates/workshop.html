@@ -9,6 +9,6 @@
     <div class="tabs"><button :class="{chosen:filter==='all'}" @click="filter='all'">{% t 'All bays' %}</button><button :class="{chosen:filter==='busy'}" @click="filter='busy'">{% t 'Occupied' %}</button><button :class="{chosen:filter==='free'}" @click="filter='free'">{% t 'Available' %}</button></div>
     {% include 'parts/legend.html' %}
   </div>
-  <div hx-get="{% url 'workshop' %}" hx-trigger="every 5s">{% include 'parts/board.html' %}</div>
+  <div hx-get="{% url 'workshop' %}" hx-trigger="every 5s [!document.hidden]">{% include 'parts/board.html' %}</div>
 </div>
 {% endblock %}

@@ -262,7 +262,7 @@ KA.update({
     "Mark ready": "დასრულების დადასტურება",
     "Inspection findings": "შემოწმების შედეგები",
     "Add a finding": "შედეგის დამატება",
-    "Photo or video up to 20 MB": "ფოტო ან ვიდეო, მაქს. 20 მბ",
+    "Photo or video up to {0} MB": "ფოტო ან ვიდეო, მაქს. {0} მბ",
     "Share with customer": "მომხმარებლისთვის გაზიარება",
     "Assign an upcoming visit": "ვიზიტის პოსტზე განაწილება",
     "The next available mechanic in this zone will be assigned at check-in.":
@@ -360,7 +360,7 @@ KA.update({
 KA.update({
     # Errors, confirmations and persisted event descriptions
     "Use a secure HTTPS link.": "გამოიყენეთ უსაფრთხო HTTPS ბმული.",
-    "Files must be under 20 MB.": "ფაილის ზომა 20 მბ-ს არ უნდა აღემატებოდეს.",
+    "Files must be under {0} MB.": "ფაილის ზომა {0} მბ-ს არ უნდა აღემატებოდეს.",
     "Use a JPEG, PNG or WebP up to 24 megapixels.": "ატვირთეთ JPEG, PNG ან WebP ფორმატის ფოტო, მაქსიმუმ 24 მეგაპიქსელი.",
     "Choose a valid photo or MP4 / WebM video.": "აირჩიეთ გამართული ფოტო ან MP4 / WebM ვიდეო.",
     "Choose a file or a URL.": "აირჩიეთ ფაილი ან მიუთითეთ ბმული.",
@@ -478,6 +478,7 @@ CLIENT_LABELS = {
     "invalidTime": "Choose a valid date and time.", "failed": "Could not load the estimate. Select a slot to retry.",
     "required": "This field is required.", "phone": "Enter a valid phone number.",
     "copied": "Link copied", "copy": "Copy private link", "noFile": "No file chosen",
+    "tooLarge": "Files must be under {0} MB.",
     "baseline": "2026 baseline", "target": "Balanced target", "profit": "EBITDA (GEL)",
     "thousand": "k", "million": "1M", "cars": "cars",
 }

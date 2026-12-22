@@ -2,6 +2,29 @@ window.mc = {
   labels: JSON.parse(document.getElementById('ui-labels').textContent),
   format(key, ...values) {
     return this.labels[key].replace(/\{(\d+)\}/g, (_, index) => values[index]);
+  },
+  // Phone photos can exceed the upload limit. Shrink them to the size the server keeps anyway.
+  async fitUpload(input) {
+    const file = input.files[0], limit = input.dataset.maxMb;
+    input.setCustomValidity('');
+    if (!file || file.size <= limit * 1048576) return;
+    input.setCustomValidity(this.format('tooLarge', limit));
+    try {
+      const photo = await createImageBitmap(file);
+      const scale = Math.min(1, 1600 / Math.max(photo.width, photo.height));
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.round(photo.width * scale);
+      canvas.height = Math.round(photo.height * scale);
+      canvas.getContext('2d').drawImage(photo, 0, 0, canvas.width, canvas.height);
+      const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', .9));
+      if (input.files[0] !== file) return;
+      const smaller = new DataTransfer();
+      smaller.items.add(new File([blob], file.name.replace(/\.[^.]*$/, '') + '.jpg', {type:'image/jpeg'}));
+      input.files = smaller.files;
+      input.setCustomValidity('');
+    } catch {
+      if (input.files[0] === file) input.reportValidity();
+    }
   }
 };
 const clockFormat = new Intl.DateTimeFormat(document.documentElement.lang === 'ka' ? 'ka-GE' : 'en-GB', {

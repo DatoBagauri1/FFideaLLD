@@ -164,6 +164,15 @@ class DiagnosticReport(models.Model):
         return (self.media.name or self.media_url).lower().split("?")[0].endswith((".mp4", ".webm"))
 
 
+class StoredFile(models.Model):
+    """An upload kept by operations.storage.DatabaseStorage."""
+    name = models.CharField(max_length=100, unique=True)
+    content = models.BinaryField()
+
+    def __str__(self):
+        return self.name
+
+
 class RecommendationItem(models.Model):
     report = models.OneToOneField(DiagnosticReport, on_delete=models.CASCADE, related_name="item")
     appointment = models.ForeignKey(Appointment, on_delete=models.CASCADE, related_name="recommendations")

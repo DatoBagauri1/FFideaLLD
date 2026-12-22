@@ -6,8 +6,8 @@
   <button class="btn" x-data="{copied:false}" @click="navigator.clipboard.writeText(location.origin+'{% url 'portal' job.token %}').then(()=>copied=true)">{% icon 'copy' 15 %}<span x-text="copied?mc.labels.copied:mc.labels.copy">{% t 'Copy private link' %}</span></button>
 </div>
 {% include 'parts/journey.html' %}
-{% if tab == 'status' %}<div hx-get="{% url 'status' job.token %}" hx-trigger="every 5s">{% include 'parts/status.html' %}</div>
-{% elif tab == 'report' %}<div id="report" hx-get="{% url 'report' job.token %}" hx-trigger="every 15s" hx-sync="this:drop">{% include 'parts/report.html' %}</div>
-{% else %}<div {% if job.status != 'ready' %}hx-get="{% url 'checkout' job.token %}" hx-trigger="every 8s"{% endif %}>{% include 'parts/checkout.html' %}</div>{% endif %}
+{% if tab == 'status' %}<div hx-get="{% url 'status' job.token %}" hx-trigger="every 5s [!document.hidden]">{% include 'parts/status.html' %}</div>
+{% elif tab == 'report' %}<div id="report" hx-get="{% url 'report' job.token %}" hx-trigger="every 15s [!document.hidden]" hx-sync="this:drop">{% include 'parts/report.html' %}</div>
+{% else %}<div {% if job.status != 'ready' %}hx-get="{% url 'checkout' job.token %}" hx-trigger="every 8s [!document.hidden]"{% endif %}>{% include 'parts/checkout.html' %}</div>{% endif %}
 <div class="safety">{% icon 'shield-check' 17 %} {% t 'Workshop Restricted — Full Digital Visibility Active' %}</div>
 {% endblock %}

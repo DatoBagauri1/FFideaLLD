@@ -1,23 +1,28 @@
 """Bilingual regression checks. Run with python manage.py test."""
 from datetime import timedelta
 from decimal import Decimal
-from io import StringIO
+from io import BytesIO, StringIO
 from pathlib import Path
 from unittest.mock import patch
+import json
 import os
 import re
+import subprocess
+import sys
 
 from django.conf import settings
 from django.contrib.auth.models import Group, User
+from django.core.files.uploadedfile import SimpleUploadedFile
 from django.core.management import CommandError, call_command
-from django.test import Client, TestCase, override_settings
+from django.test import Client, SimpleTestCase, TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
+from PIL import Image
 
 from .metrics import INDICATORS, kpis
 from .models import (
     Appointment, Bay, DiagnosticReport, Mechanic, NPSFeedback,
-    PartInventory, PaymentRecord, ServiceType, Stage,
+    PartInventory, PaymentRecord, ServiceType, Stage, StoredFile,
 )
 from .translations import CLIENT_LABELS, KA, localize_detail
 
@@ -175,6 +180,83 @@ class MotionCareTests(TestCase):
         report = DiagnosticReport.objects.create(appointment=self.job, title="Lost", description="Lost",
                                                  severity="ok", media="findings/missing.jpg")
         self.assertEqual(self.client.get(reverse("portal-media", args=[self.job.token, report.pk])).status_code, 404)
+
+
+@override_settings(MAX_UPLOAD_MB=1, CRON_SECRET="cron-test-secret", STORAGES={
+    "default": {"BACKEND": "operations.storage.DatabaseStorage"},
+    "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"},
+})
+class DatabaseUploadTests(TestCase):
+    """Uploads and cleanup on hosts without a disk or a scheduler."""
+
+    @classmethod
+    def setUpTestData(cls):
+        with override_settings(DEBUG=True):
+            call_command("seed_motioncare", stdout=StringIO())
+        cls.job = Appointment.objects.get(sample_id="flagship-65")
+        cls.manager = User.objects.create_superuser("boss", "", "pass")
+
+    def share(self, content):
+        self.client.force_login(self.manager)
+        with self.captureOnCommitCallbacks(execute=True):
+            return self.client.post(reverse("finding", args=[self.job.bay_id]), {
+                "job": self.job.pk, "title": "Pads", "description": "Worn", "severity": "ok",
+                "media": SimpleUploadedFile("pads.jpg", content, "image/jpeg")})
+
+    def test_photo_is_resized_served_and_purged(self):
+        photo = BytesIO()
+        Image.new("RGB", (2400, 1200), "red").save(photo, "JPEG")
+        self.assertEqual(self.share(photo.getvalue()).status_code, 302)
+        report = DiagnosticReport.objects.get(title="Pads")
+        self.assertEqual(StoredFile.objects.get().name, report.media.name)
+        url = reverse("portal-media", args=[self.job.token, report.pk])
+        response = self.client.get(url)
+        self.assertEqual(response["Content-Type"], "image/jpeg")
+        self.assertEqual(Image.open(BytesIO(b"".join(response))).size, (1600, 800))
+
+        DiagnosticReport.objects.filter(pk=report.pk).update(created=timezone.now()-timedelta(days=31))
+        for headers in ({}, {"Authorization": "Bearer wrong"}):
+            self.assertEqual(self.client.get(reverse("maintain"), headers=headers).status_code, 401)
+        self.assertEqual(StoredFile.objects.count(), 1)
+        response = self.client.get(reverse("maintain"), headers={"Authorization": "Bearer cron-test-secret"})
+        self.assertContains(response, "Purged 1")
+        self.assertEqual(StoredFile.objects.count(), 0)
+        self.assertEqual(self.client.get(url).status_code, 404)
+
+    def test_cleanup_is_closed_without_a_secret(self):
+        with override_settings(CRON_SECRET=""):
+            response = self.client.get(reverse("maintain"), headers={"Authorization": "Bearer "})
+        self.assertEqual(response.status_code, 401)
+
+    def test_upload_limit_follows_the_host(self):
+        self.assertContains(self.share(b"0" * (1024*1024+1)), "ფაილის ზომა 1 მბ-ს არ უნდა აღემატებოდეს.")
+        self.assertFalse(StoredFile.objects.exists())
+
+
+class HostingSettingsTests(SimpleTestCase):
+    """Load the settings in a new process, as each host does."""
+
+    def load(self, **env):
+        clean = {key: value for key, value in os.environ.items()
+                 if not key.startswith(("DJANGO_", "POSTGRES_", "VERCEL", "RENDER", "DATABASE_", "MOTIONCARE_"))}
+        code = ("import json; from motioncare import settings as s; print(json.dumps([s.DEBUG, s.ALLOWED_HOSTS, "
+                "s.DATABASES['default'], s.STORAGES['default']['BACKEND'], s.MAX_UPLOAD_MB], default=str))")
+        return subprocess.run([sys.executable, "-c", code], cwd=settings.BASE_DIR, capture_output=True, text=True,
+                              env={**clean, "DJANGO_SECRET_KEY": "test", **env})
+
+    def test_vercel_reads_a_pooled_database_url(self):
+        result = self.load(VERCEL="1", VERCEL_PROJECT_PRODUCTION_URL="care.example",
+                           DATABASE_URL="postgresql://us%40er:p%2Fw@db-pooler.example/shop?sslmode=require&channel_binding=require")
+        debug, hosts, database, storage, limit = json.loads(result.stdout)
+        self.assertEqual((debug, storage, limit), (False, "operations.storage.DatabaseStorage", 4))
+        self.assertTrue({".vercel.app", "care.example"} <= set(hosts))
+        self.assertEqual([database[key] for key in ("NAME", "USER", "PASSWORD", "HOST")],
+                         ["shop", "us@er", "p/w", "db-pooler.example"])
+        self.assertEqual(database["OPTIONS"], {"sslmode": "require", "channel_binding": "require"})
+
+    def test_vercel_needs_a_database_and_never_defaults_to_debug(self):
+        self.assertIn("Set DATABASE_URL", self.load(VERCEL="1").stderr)
+        self.assertFalse(json.loads(self.load(DATABASE_URL="postgresql://u:p@db.example/shop").stdout)[0])
 
 
 class HostingCommandTests(TestCase):
