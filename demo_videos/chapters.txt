@@ -1,0 +1,8 @@
+00:00  Step 0 — First-visit welcome and onboarding · გზამკვლევი
+00:05  Step 1 — Booking and peak-hour load balancing · დაჯავშნა
+00:33  Step 2 — Customer live service tracker · სტატუსი
+00:45  Step 3 — Workshop: 25 bays, diagnostics and a finding · სახელოსნო
+01:18  Step 4 — Customer report and 1-click approval · დადასტურება
+01:33  Step 5 — Checkout, pickup QR and NPS · გადახდა
+02:03  Step 6 — Manager dashboard and 1-click reaction · მენეჯერი
+02:28  Step 7 — KA | EN language switch · ენის შეცვლა
