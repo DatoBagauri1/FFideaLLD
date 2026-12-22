@@ -1,0 +1,32 @@
+{% extends 'base.html' %}{% load static %}
+{% block head %}<script defer src="{% static 'vendor/chart.js' %}"></script><script defer src="{% static 'charts.js' %}"></script>{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div><h1>{% t 'Operations dashboard' %}</h1><p>{% t 'Track service performance and respond to alerts.' %}</p></div>
+  <div class="actions">
+    <div class="relative" x-data="{open:false}" @click.outside="open=false" @keydown.escape.window="open=false">
+      <button class="btn" @click="open=!open" :aria-expanded="open">{% icon 'calendar-days' 16 %}{% if days == 1 %}{% t 'Today' %}{% else %}{% t 'Last {0} days' days %}{% endif %}{% icon 'chevron-down' 15 %}</button>
+      <div class="popover period" x-show="open" x-cloak><a href="?days=1">{% t 'Today' %}</a><a href="?days=7">{% t 'Last 7 days' %}</a><a href="?days=30">{% t 'Last 30 days' %}</a></div>
+    </div>
+    <a class="btn primary" href="{% url 'export' %}?days={{ days }}">{% icon 'download' 16 %}{% t 'Export report' %}</a>
+  </div>
+</div>
+{% include 'parts/tip.html' %}
+<div class="dashboard">
+  <div hx-get="{% url 'metrics' %}?days={{ days }}" hx-trigger="every 15s" hx-swap="innerHTML">{% include 'parts/cards.html' %}</div>
+  <div class="graphs">
+    <section class="panel graph">
+      <div class="panel-title"><h2>{% t 'Daily load distribution' %}</h2><span class="meta">{% icon 'car-front' 17 %} {% t '103 cars/day' %}</span></div>
+      <div class="legend"><span><i class="key"></i>{% t '2026 baseline' %}</span><span><i class="key dashed"></i>{% t 'Balanced target' %}</span></div>
+      <div class="plot"><canvas id="loadChart" role="img" aria-label="{% t 'Cars per two hours. Baseline 38, 27, 15, 14, 9. Balanced target 23, 22, 21, 20, 17.' %}"></canvas></div>
+      {{ baseline|json_script:"baseline" }}{{ target|json_script:"target" }}
+    </section>
+    <section class="panel graph">
+      <div class="panel-title"><h2>{% t 'Financial turnaround' %}</h2><span class="margin-target">{% icon 'trending-up' 15 %}{% t '9.1% margin' %}</span></div>
+      <div class="legend">{% t 'EBITDA (GEL)' %} <span class="bullet">·</span>{% t '24-month outlook' %}</div>
+      <div class="plot"><canvas id="profitChart" role="img" aria-label="{% t 'EBITDA. 2026 minus 450 thousand, 2027 plus 184 thousand, 2028 plus 892 thousand GEL.' %}"></canvas></div>
+    </section>
+  </div>
+  <div hx-get="{% url 'workshop' %}?strip=1" hx-trigger="every 8s" hx-swap="innerHTML">{% include 'parts/strip.html' %}</div>
+</div>
+{% endblock %}

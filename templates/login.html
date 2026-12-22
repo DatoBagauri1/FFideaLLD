@@ -1,0 +1,3 @@
+{% extends 'base.html' %}{% block title %}{% t 'Staff sign-in' %}{% endblock %}
+{% block content %}<form method="post" class="panel stack narrow">{% csrf_token %}<div><h1>{% t 'Staff sign-in' %}</h1><p>{% t 'Sign in to access your workshop or dashboard.' %}</p></div>{{ form.non_field_errors }}
+<label>{% t 'Username' %}{{ form.username }}</label><label>{% t 'Password' %}{{ form.password }}</label><input type="hidden" name="next" value="{{ next }}"><button class="btn primary">{% t 'Sign in' %}</button></form>{% endblock %}

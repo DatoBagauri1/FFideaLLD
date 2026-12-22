@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block title %}{% t 'Appointments' %}{% endblock %}
+{% block content %}
+<div class="page-heading"><div><h1>{% t 'Appointments' %}</h1><p>{% t 'Find a booking and assign a free bay at check-in.' %}</p></div>{% if manager %}<a href="{% url 'book' %}" class="btn primary">{% icon 'plus' 17 %} {% t 'New booking' %}</a>{% endif %}</div>
+<form class="actions filters"><input name="q" value="{{ query }}" placeholder="{% t 'Find a vehicle or plate' %}" aria-label="{% t 'Search vehicles' %}">
+<select name="status" aria-label="{% t 'Stage' %}"><option value="">{% t 'All stages' %}</option>{% for key, name in stages %}<option value="{{ key }}" {% if status == key %}selected{% endif %}>{{ name|tr:lang }}</option>{% endfor %}</select>
+<button class="btn">{% icon 'search' 15 %} {% t 'Search' %}</button></form>
+<section class="panel table-wrap">
+<table><thead><tr><th>{% t 'Vehicle' %}</th><th>{% t 'Scheduled' %}</th><th>{% t 'Service' %}</th><th>{% t 'Stage' %}</th><th>{% t 'Dispatch' %}</th>{% if manager %}<th>{% t 'Private link' %}</th>{% endif %}</tr></thead>
+<tbody>{% for j in jobs %}
+<tr><td><strong>{{ j.vehicle.model }}</strong><br><small>{{ j.vehicle.plate }} · {{ j.reference }}</small></td><td>{{ j.scheduled|date:"M j, H:i" }}</td><td>{{ j.service|tr:lang }}</td><td><span class="badge {{ j.status }}">{{ j.get_status_display|tr:lang }}</span></td>
+<td>{% if j.status == 'booked' %}<form method="post" x-data="{bay:''}" :action="'/workshop/'+bay+'/'" class="actions">{% csrf_token %}<input type="hidden" name="job" value="{{ j.pk }}">
+<select x-model="bay" required aria-label="{% t 'Assign' %} {{ j.reference }}"><option value="">{% t 'Open bay' %}</option>{% for b in bays %}{% if not b.job and b.zone == j.service.zone %}<option value="{{ b.pk }}">{{ b|bay_label:lang }}</option>{% endif %}{% endfor %}</select>
+<button class="btn" name="assign" :disabled="!bay">{% t 'Check in' %}</button></form>
+{% elif j.status != 'ready' %}<a class="text-link" href="{% url 'bay' j.bay_id %}">{{ j.bay|bay_label:lang }}</a>{% else %}{{ j.bay|bay_label:lang }}{% endif %}</td>
+{% if manager %}<td><a class="text-link" href="{% url 'portal' j.token %}">{% t 'Portal' %} {% icon 'arrow-up-right' 14 %}</a></td>{% endif %}</tr>
+{% empty %}<tr><td colspan="6">{% t 'No visits match these filters.' %}</td></tr>{% endfor %}</tbody></table></section>
+{% endblock %}

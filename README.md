@@ -1,0 +1,56 @@
+# MotionCare · The Invisible Workshop
+
+Django 5.2, DRF, HTMX, Alpine.js and Chart.js. Georgian is the default language. The **KA | EN** switch in the header preserves the current page, query filters and language for the session.
+
+## Local setup
+
+Use Python 3.12 and an activated virtual environment. On Windows, the existing environment can also be used by replacing `python` with `.\.venv\Scripts\python.exe`.
+
+```sh
+python -m venv .venv
+# PowerShell
+.\.venv\Scripts\Activate.ps1
+# On macOS or Linux instead use source .venv/bin/activate
+pip install -r requirements.txt
+python manage.py migrate
+python manage.py seed_motioncare
+python manage.py runserver
+```
+
+Open [the dashboard](http://127.0.0.1:8000/dashboard/). SQLite needs no additional service. The seed command creates one sample business day with 103 visits, 25 bays and 40 mechanics. Rerunning it preserves existing orders. If reviewing the demo on a later day, select a reporting range that includes the seed date.
+
+## Walkthrough
+
+- Use the account menu to switch between customer, workshop and manager views. On loopback with debug demo mode enabled, anonymous visitors have a local manager preview.
+- Open [booking](http://127.0.0.1:8000/book/) and select a future slot. From 13:00 to 18:30 the base service gets 10% off and free QC. A flash offer raises this to 15% for two hours. The ETA is a deterministic forecast using service duration, historical demand and overlapping visits.
+- In [appointments](http://127.0.0.1:8000/appointments/?status=booked), check in a vehicle at a compatible bay. Open [the dispatcher](http://127.0.0.1:8000/workshop/) to advance work or share findings. For a populated example, open [the demo portal](http://127.0.0.1:8000/portal/) and bay 1 in separate tabs.
+- Approve or defer each recommendation. Approved parts are reserved once and consumed on completion. After QC, mark the vehicle ready, simulate payment, submit feedback and scan the one-time pickup QR at reception. The demo scan link works without a phone.
+- [Architecture and security](http://127.0.0.1:8000/architecture/) includes a printable outage sheet. The dashboard plots the case baseline and planning targets. KPI values use database records and small reference sparklines are illustrative.
+
+## Translation and checks
+
+- Edit `operations/translations.py`. English phrases are lookup keys. Use `{% t 'Dashboard' %}` for labels or `{{ value|tr:lang }}` for display values. Client labels are passed to JS as JSON. Built-in Django date and validation translations use the selected locale. No catalog compilation is required.
+- `/set-language/ka/` and `/set-language/en/` store `request.session["lang"]` and return to the same site. Order IDs, status codes, submitted values and original customer or mechanic input stay intact.
+- Run `python manage.py check`, `python manage.py makemigrations --check --dry-run` and `python manage.py test`. Tests use a separate database.
+
+## Structure and deployment
+
+- `motioncare/` contains settings, routing, ASGI/WSGI and the optional Celery app. `operations/` contains models, migrations, permissions, services, forms, views, metrics, background jobs, template helpers and management commands.
+- `templates/` and `templates/parts/` hold complete pages and HTMX responses. `static/` holds styles, scripts and [sample artwork](ASSETS.md). Core JS and Georgian font fallback are local. The demo also loads Tailwind and Google Fonts via CDN.
+- For real staff access, set `MOTIONCARE_DEMO=0`, run `python manage.py createsuperuser` and assign users to the `Managers` or `Mechanics` group via Django admin. Use `/login/`. Customer links are private bearer URLs.
+- Outside development, set `DJANGO_DEBUG=0`, a strong `DJANGO_SECRET_KEY` and comma-separated `DJANGO_ALLOWED_HOSTS`. Serve over HTTPS, run `collectstatic`, and keep uploads private. Setting `POSTGRES_DB` enables PostgreSQL with `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_HOST`, `POSTGRES_PORT` and `PGSSLMODE`.
+- Schedule `python manage.py maintain_motioncare` to process due reminders and purge 30-day media. For optional workers, install `celery[redis]`, set `CELERY_BROKER_URL`, and run Celery worker and beat with `-A motioncare.celery`. The local fallback uses synchronous image compression and simulated transport. Payments, SMS, warehouse and ERP delivery need real provider integrations before commercial use.
+
+## Record the Georgian demos
+
+With the seeded development server running at `http://127.0.0.1:8000`, use a second terminal in the activated environment (Python 3.11+).
+
+```sh
+python -m pip install playwright imageio-ffmpeg
+python -m playwright install chromium
+python record_demos.py --combined
+```
+
+The script records fresh Georgian sessions at 1280 × 720 and writes the role videos and measured durations to `demo_videos/`. Omit `--combined` to skip the joined cut. FFmpeg from PATH or the optional `imageio-ffmpeg` package adds MP4 copies. Playwright alone records the separate WebMs.
+
+Use a local demo database with an available express bay, the seeded sample inspection, brake pads in stock and the standard 10% discount. Each run creates a new demo visit. Reception checks it in and shares three findings. The customer and dispatcher videos follow the same job concurrently, including approval, deferral, QC, simulated payment and feedback. The manager records a simulated warehouse escalation. The app retains the completed visit, inventory change and event history. Successful runs replace the named recordings.

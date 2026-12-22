@@ -1,0 +1,69 @@
+{% extends 'base.html' %}{% load static %}
+{% block title %}{% t 'Book a service' %}{% endblock %}
+{% block head %}<script defer src="{% static 'booking.js' %}"></script>{% endblock %}
+{% block content %}
+<div class="page-heading"><div><h1>{% t 'Book a service' %}</h1><p>{% t 'Enter your vehicle details, choose a service and select a time.' %}</p></div><span class="meta">{% icon 'map-pin' 16 %} {% t 'Tbilisi Flagship' %}</span></div>
+{% include 'parts/journey.html' %}
+{% include 'parts/tip.html' %}
+<form class="booking stack" method="post" x-data="booking" data-day="{{ form.day.value|default:default_day }}" @submit="if(step<3){$event.preventDefault();next()}" novalidate>
+{% csrf_token %}
+{% if form.errors %}<div class="notice error">{% for field, errors in form.errors.items %}{% for err in errors %}<span>{{ err|tr:lang }}</span>{% endfor %}{% endfor %}</div>{% endif %}
+
+<div class="booking-grid">
+  <div class="panel stack">
+    <div class="stack" x-show="step===1">
+      <div class="panel-title"><h2>{% t 'Vehicle & contact details' %}</h2><small>1 / 3</small></div>
+      <div class="fields" x-ref="details">
+        <label>{% t 'Make and model' %}<input name="model" x-model="vehicle" required maxlength="90" placeholder="Toyota RAV4" value="{{ form.model.value|default:'' }}"></label>
+        <label>{% t 'Registration plate' %}<input name="plate" required maxlength="15" placeholder="AB-123-CD" value="{{ form.plate.value|default:'' }}"></label>
+        <label>{% t 'Full name' %}<input name="name" required maxlength="100" autocomplete="name" placeholder="{% t 'Your name' %}" value="{{ form.name.value|default:'' }}"></label>
+        <label>{% t 'Mobile number' %}<input name="phone" type="tel" required maxlength="26" autocomplete="tel" placeholder="+995 555 123 456" pattern="[+]?[0-9][0-9 ()\-]{6,25}" value="{{ form.phone.value|default:'' }}"></label>
+      </div>
+      <p class="hint">{% icon 'shield-check' 17 %} {% t 'Your private tracking link opens in the browser. No app required.' %}</p>
+    </div>
+    <div class="stack" x-show="step===2" x-cloak>
+      <div class="panel-title"><h2>{% t 'Choose a service' %}</h2><small>2 / 3</small></div>
+      <div class="options">
+      {% for service in services %}
+        <label class="service-option" :class="{selected:service==='{{ service.pk }}'}">
+          <input type="radio" required x-model="service" name="service" value="{{ service.pk }}" @change="name='{{ service.name|tr:lang|escapejs }}';price='{{ service.price|money }}';reset()">
+          <span><strong>{{ service.name|tr:lang }}</strong><small>{{ service.duration }} {% t 'min' %} · {% if service.zone == 'express' %}{% t 'Express zone' %}{% else %}{% t 'Complex zone' %}{% endif %}</small></span>
+          <strong>{{ service.price|money }} {% t 'GEL' %}</strong>
+        </label>
+      {% endfor %}</div>
+    </div>
+    <div class="stack" x-show="step===3" x-cloak>
+      <div class="panel-title"><h2>{% t 'Choose a drop-off time' %}</h2><small>3 / 3</small></div>
+      <label>{% t 'Date' %}<input name="day" type="date" x-model="day" min="{{ today|date:'Y-m-d' }}" max="{{ max_day }}" @change="reset()" required></label>
+      <div class="slot-grid">
+        <div class="wide peak-label">{% icon 'clock-3' 16 %} {% t 'High demand' %} · 09:00–11:00</div>
+        {% for slot in slots %}{% if slot == "13:00" %}<div class="wide offer">{% icon 'zap' 16 %} {% if offer %}{% t '-15% flash offer + free QC' %}{% else %}{% t '-10% off-peak discount + free QC' %}{% endif %}</div>{% endif %}
+        <button type="button" class="slot {% if slot >= '13:00' %}quiet{% endif %}" :disabled="past('{{ slot }}')" :class="{selected:slot==='{{ slot }}'}" @click="load('{{ slot }}')">{{ slot }}</button>
+        {% endfor %}
+      </div>
+      <input name="slot" type="hidden" :value="slot">
+      <p class="hint" x-show="past('18:30')">{% t 'No times left today. Choose another date.' %}</p>
+      <p role="status" x-show="error" class="late" x-text="error"></p>
+    </div>
+    <div class="spread">
+      <button type="button" class="btn" x-show="step>1" x-cloak @click="step--">{% t 'Back' %}</button>
+      <button type="button" class="btn primary push" x-show="step<3" :disabled="step===2&&!service" @click="next()">{% t 'Continue' %}</button>
+      <button class="btn primary" type="submit" x-show="step===3" :disabled="!quote || loading" x-cloak>{% t 'Confirm booking' %}</button>
+    </div>
+  </div>
+  <section class="panel summary stack">
+    <h2>{% t 'Visit summary' %}</h2>
+    <div class="record spread"><small>{% t 'Vehicle' %}</small><span x-text="vehicle||'—'"></span></div>
+    <div class="spread"><small>{% t 'Service' %}</small><span x-text="name||'—'"></span></div>
+    <div class="spread" x-show="slot"><small>{% t 'Drop-off' %}</small><span x-text="day+' · '+slot"></span></div>
+    <div class="estimate" x-show="step===3">
+      <h3>{% icon 'clock-3' %} {% t 'AI ETA estimator' %}</h3>
+      <p x-text="loading?mc.labels.load:quote?mc.format('finish',finish):mc.labels.selectTime"></p>
+      <small x-show="quote" x-text="quote?mc.format('duration',quote.duration,quote.wait):''"></small>
+    </div>
+    <div class="spread offer" x-show="quote?.discount"><span>{% t 'Off-peak + free QC' %}</span><span x-text="quote?'−'+quote.discount+'%':''"></span></div>
+    <div class="spread total"><span>{% t 'Total' %}</span><strong x-text="quote||price?(quote?.total||price)+' '+mc.labels.currency:'—'"></strong></div>
+  </section>
+</div>
+</form>
+{% endblock %}

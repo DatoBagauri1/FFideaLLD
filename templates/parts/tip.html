@@ -1,0 +1,8 @@
+<div class="tip" data-tip="{{ page }}" hidden>
+  {% icon 'info' %}<span>
+  {% if page == 'dashboard' %}{% t 'Choose an action under a flagged KPI to respond to the alert.' %}
+  {% elif page == 'workshop' %}{% t 'Open an occupied bay to share a finding or advance the job.' %}
+  {% elif offer %}{% t 'Choose a slot between 13:00 and 19:00 for 15% off during the flash offer.' %}
+  {% else %}{% t 'Choose a slot between 13:00 and 19:00 to see the 10% discount.' %}{% endif %}</span>
+  <button type="button" class="bare" aria-label="{% t 'Dismiss' %}">{% icon 'x' %}</button>
+</div>

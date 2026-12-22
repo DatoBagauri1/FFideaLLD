@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% block title %}{% t 'My service' %}{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div><h1>{{ job.vehicle.model }}</h1><p>{% if tab == 'report' %}{% t 'Review the findings and choose which work to approve.' %}{% elif tab == 'checkout' %}{% t 'Review your invoice and pay to unlock your pickup pass.' %}{% else %}{% t 'Track your vehicle and see when it will be ready.' %}{% endif %}</p><div class="subhead">{{ job.vehicle.plate }} · {{ job.reference }} · {{ job.service.name|tr:lang }}</div></div>
+  <button class="btn" x-data="{copied:false}" @click="navigator.clipboard.writeText(location.origin+'{% url 'portal' job.token %}').then(()=>copied=true)">{% icon 'copy' 15 %}<span x-text="copied?mc.labels.copied:mc.labels.copy">{% t 'Copy private link' %}</span></button>
+</div>
+{% include 'parts/journey.html' %}
+{% if tab == 'status' %}<div hx-get="{% url 'status' job.token %}" hx-trigger="every 5s">{% include 'parts/status.html' %}</div>
+{% elif tab == 'report' %}<div id="report" hx-get="{% url 'report' job.token %}" hx-trigger="every 15s" hx-sync="this:drop">{% include 'parts/report.html' %}</div>
+{% else %}<div {% if job.status != 'ready' %}hx-get="{% url 'checkout' job.token %}" hx-trigger="every 8s"{% endif %}>{% include 'parts/checkout.html' %}</div>{% endif %}
+<div class="safety">{% icon 'shield-check' 17 %} {% t 'Workshop Restricted — Full Digital Visibility Active' %}</div>
+{% endblock %}

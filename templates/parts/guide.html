@@ -1,0 +1,16 @@
+<dialog id="guide" aria-labelledby="guide-title">
+  <div class="guide-header">
+    <h2 id="guide-title">{% t 'Welcome to MotionCare' %}</h2>
+    <button type="button" class="bare" data-close-guide="seen" aria-label="{% t 'Dismiss' %}">{% icon 'x' 19 %}</button>
+  </div>
+  <ol class="tour">
+    <li><span>{% icon 'car-front' %}</span><div><h3>{% t 'Customer' %}</h3><p>{% t 'Book an off-peak slot for 10% off, track progress, approve extra work in one click and get a QR pass.' %}</p></div></li>
+    <li><span>{% icon 'wrench' %}</span><div><h3>{% t 'Workshop' %}</h3><p>{% t 'Manage 25 express and complex bays and advance each job through its stages.' %}</p></div></li>
+    <li><span>{% icon 'layout-dashboard' %}</span><div><h3>{% t 'Manager' %}</h3><p>{% t 'Monitor five live KPIs, act on alerts and see changes in real time.' %}</p></div></li>
+  </ol>
+  <div class="guide-actions">
+    <button class="btn primary" type="button" data-close-guide="seen" autofocus>{% t 'Got it, Start' %}</button>
+    <button class="btn secondary" type="button" data-close-guide="never">{% t "Don't show again" %}</button>
+  </div>
+  {% include 'parts/languages.html' with switcher='guide-languages' %}
+</dialog>

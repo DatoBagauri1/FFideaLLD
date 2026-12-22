@@ -1,0 +1,6 @@
+{% extends 'base.html' %}{% block title %}{% t 'Media quality audit' %}{% endblock %}
+{% block content %}<div class="page-heading"><div><h1>{% t 'Media quality audit' %}</h1><p>{% t 'Review photos and videos shared with customers.' %}</p></div><a class="btn" href="{% url 'activity' %}">{% t 'Action log' %}</a></div>
+<div class="panel"><h2>{% t 'Inspection evidence' %}</h2><p>{% t 'Check that the affected part is in focus and the finding explains the proposed work.' %}</p>
+{% for r in reports %}<article class="record audit-row">
+{% include 'parts/media.html' %}<div><small>{{ r.appointment.reference }} · {{ r.appointment.mechanic|mechanic_name:lang }} · {{ r.created|date:"M j, H:i" }}</small><details><summary>{{ r.title|tr:lang }}</summary><p>{{ r.description|tr:lang }}</p></details></div><span class="badge {{ r.severity }}">{{ r.get_severity_display|tr:lang }}</span></article>
+{% empty %}<p>{% t 'No inspections to review.' %}</p>{% endfor %}</div>{% endblock %}

@@ -1,0 +1,21 @@
+<section class="panel strip">
+  <div class="panel-title">
+    <h2>{% t 'Live bay overview' %}</h2>
+    <a class="text-link" href="{% url 'workshop' %}">{% t 'Open dispatcher' %} {% icon 'arrow-up-right' 16 %}</a>
+  </div>
+  <div class="zones">
+    {% regroup bays by zone as groups %}
+    {% for group in groups %}
+    <div class="mini-zone {{ group.grouper }}">
+      <div class="zone-label">{% if forloop.first %}{% icon 'zap' 15 %} {% t 'Express zone' %}{% else %}{% icon 'wrench' 15 %} {% t 'Complex zone' %}{% endif %} <span>{% if forloop.first %}01–08{% else %}09–25{% endif %}</span></div>
+      <div class="parking">{% for bay in group.list %}
+        <a href="{% url 'bay' bay.number %}" class="parking-slot {{ bay.job.status|default:'empty' }}" title="{% t 'Bay' %} {{ bay.number }} · {{ bay.job.get_status_display|default:'Available'|tr:lang }} {{ bay.job.vehicle.model }}" aria-label="{% t 'Bay' %} {{ bay.number }} {{ bay.job.get_status_display|default:'Available'|tr:lang }}">
+          {% if bay.job %}{% include 'parts/car.html' %}{% else %}{% icon 'plus' 14 %}{% endif %}
+          <span>{{ bay.number|stringformat:"02d" }}</span>
+        </a>
+      {% endfor %}</div>
+    </div>
+    {% endfor %}
+  </div>
+  <div class="strip-footer">{% include 'parts/legend.html' %}<span class="meta">{{ occupied }} {% t 'occupied' %} · {{ free }} {% t 'available' %}</span></div>
+</section>

@@ -1,0 +1,21 @@
+<div class="stack">
+  <section class="panel tracker stack">
+    <div class="spread"><div><small>{% if job.status == 'ready' %}{% t 'Service complete' %}{% elif job.status == 'booked' %}{% t 'Drop-off' %} · {{ job.scheduled|date:"M j, H:i" }}{% else %}{% t 'Current stage' %}{% endif %}</small>
+      <h2>{% if job.status == 'ready' %}{% t 'Ready for pickup' %}{% else %}{{ job.get_status_display|tr:lang }}{% endif %}</h2></div>
+      <div class="eta">{% if job.status == 'ready' %}{% icon 'circle-check-big' 34 %}{% else %}<small>{% t 'Estimated completion' %}</small>
+      <h2>{{ job.eta|date:"M j, H:i" }}</h2><span data-eta="{{ job.eta|date:'c' }}"></span>{% endif %}</div>
+    </div>
+    <div class="steps pipeline">
+      {% for key,name in stages %}<span class="{% if forloop.counter <= index %}active{% endif %}"><b>{% if forloop.counter < index or index == 5 %}{% icon 'check' 16 %}{% else %}{{ forloop.counter }}{% endif %}</b>{{ name|tr:lang }}</span>{% if not forloop.last %}<i></i>{% endif %}{% endfor %}
+    </div>
+    <div class="details">
+      <div><small>{% t 'Service bay' %}</small><strong>{{ job.bay|bay_label:lang }}</strong></div>
+      <div><small>{% t 'Mechanic' %}</small><strong>{{ job.mechanic|mechanic_name:lang }}</strong></div>
+      <div><small>{% t 'Current total' %}</small><strong>{{ job.total|money }} {% t 'GEL' %}</strong></div>
+    </div>
+  </section>
+  <section class="panel spread">
+    {% if job.status == 'ready' %}<div><h2>{% if job.payment %}{% t 'Pickup pass' %}{% else %}{% t 'Your invoice is ready' %}{% endif %}</h2><p>{% t 'Collect your vehicle at reception.' %}</p></div><a class="btn primary" href="{% url 'checkout' job.token %}">{% if job.payment %}{% t 'Open pass' %}{% else %}{% t 'Checkout' %}{% endif %}</a>
+    {% else %}<div><h2>{% t 'Inspection report' %}</h2><p>{% if pending %}{% if pending == 1 %}{% t '{0} recommendation awaiting your decision.' pending %}{% else %}{% t '{0} recommendations awaiting your decision.' pending %}{% endif %}{% elif job.reports.all %}{% t 'All findings reviewed.' %}{% else %}{% t 'Findings will appear here after inspection.' %}{% endif %}</p></div><a class="btn" href="{% url 'report' job.token %}">{% t 'View report' %}</a>{% endif %}
+  </section>
+</div>

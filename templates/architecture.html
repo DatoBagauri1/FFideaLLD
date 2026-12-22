@@ -1,0 +1,25 @@
+{% extends 'base.html' %}{% block title %}{% t 'Architecture & security' %}{% endblock %}
+{% block content %}
+<div class="page-heading"><div><h1>{% t 'Architecture & security' %}</h1><p>{% t 'See how visit data moves and who can access it.' %}</p></div><span class="badge good">{% icon 'shield-check' 16 %} {% t 'Workshop access restricted' %}</span></div>
+<div class="stack">
+<section class="panel stack"><h2>{% t 'Service data flow' %}</h2>
+<div class="diagram">
+<div><span>{% icon 'calendar-days' 22 %}{% t 'Booking' %}</span><small>{% t 'Vehicle & service' %}</small></div>
+<i>{% t 'Visit' %}<br>⇄</i><div><span>{% icon 'users' 22 %}CRM</span><small>{% t 'Private link' %}</small></div>
+<i>{% t 'Job' %}<br>⇄</i><div><span>{% icon 'panels-top-left' 22 %}{% t 'Dispatcher' %}</span><small>{% t 'ETA & findings' %}</small></div>
+<i>{% t 'Approval' %}<br>⇄</i><div><span>{% icon 'package' 22 %}{% t 'ERP / Inventory' %}</span><small>{% t 'Reserve parts' %}</small></div>
+<i>{% t 'Invoice' %}<br>⇄</i><div><span>{% icon 'credit-card' 22 %}{% t 'Payments' %}</span><small>{% t 'Pickup QR' %}</small></div>
+</div>
+<details><summary>{% t 'Integration details' %}</summary><p>{% t 'The booking form requests a forecast from the REST endpoint' %} <code>GET /api/eta/</code>{% t '. The dispatcher shares findings with the customer portal, which posts decisions to the approval endpoint. Django updates inventory and the invoice together. External REST integrations for ERP, SMS and payment providers use local simulations in this demo.' %}</p></details></section>
+<div class="split"><details class="panel"><summary>{% icon 'lock-keyhole' %} {% t 'Access and retention' %}</summary>
+<p><strong>{% t 'Customers' %}</strong> {% t 'follow a private link to one vehicle visit. The pickup pass is valid at reception only. Customers never enter the workshop.' %}</p>
+<p><strong>{% t 'Mechanics' %}</strong> {% t 'can see vehicle details and update jobs. Customer names, phones and private links stay off the dispatcher.' %}</p>
+<p><strong>{% t 'Managers' %}</strong> {% t 'monitor performance, review inspection media and authorize operational changes.' %}</p>
+<p><strong>{% t 'After 30 days' %}</strong> {% t 'media links stop working. Scheduled cleanup deletes uploads and clears external references while retaining the written report.' %}</p></details>
+<details class="panel"><summary>{% icon 'cloud-off' %} {% t 'Offline failover' %}</summary>
+<p><strong>{% t 'First 15 minutes' %}</strong> {% t '· Keep the open board visible with its last loaded data. Mark the outage time. Use the local copy or print the shift sheet and keep it at the desk.' %}</p>
+<p><strong>{% t 'Up to two hours' %}</strong> {% t '· Log the job number, bay, mechanic, stage and time on paper or in the local spreadsheet. Hold new approvals and electronic releases for online verification.' %}</p>
+<p><strong>{% t 'On recovery' %}</strong> {% t '· A shift lead reconciles changes in time order and verifies all parts and payments before resuming dispatch. Escalate to the center manager at two hours if still offline.' %}</p>
+<button class="btn" onclick="window.print()">{% icon 'printer' 16 %} {% t 'Print continuity sheet' %}</button></details></div>
+<section class="panel sheet"><h2>{% t 'Continuity sheet' %}</h2><table><thead><tr><th>{% t 'Time' %}</th><th>{% t 'Job ID' %}</th><th>{% t 'Bay' %}</th><th>{% t 'Mechanic' %}</th><th>{% t 'Stage / notes' %}</th></tr></thead><tbody>{% for x in "1234567890123456789012345" %}<tr><td></td><td></td><td></td><td></td><td></td></tr>{% endfor %}</tbody></table></section>
+</div>{% endblock %}

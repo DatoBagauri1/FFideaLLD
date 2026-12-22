@@ -1,0 +1,17 @@
+<div class="kpis">
+{% for card in cards %}
+  <section class="panel kpi">
+    <h2 class="kpi-name">{{ card.name|tr:lang }}</h2>
+    <div class="kpi-main"><strong>{{ card.value }}</strong><em class="{% if card.unit == 'min' %}minutes{% endif %}">{{ card.unit|tr:lang }}</em></div>
+    <div class="goal {% if card.alert %}warning{% elif card.value == '—' %}unknown{% endif %}"><i></i>{% t 'Target' %} {% if card.low %}≥{% else %}≤{% endif %} {{ card.target }}{% if card.unit == 'min' %} {% endif %}{{ card.unit|tr:lang }}</div>
+    {% if card.alert %}
+      <form action="{% url 'action' card.action %}?days={{ days }}" method="post">{% csrf_token %}
+        <button class="kpi-action" title="{{ card.title|tr:lang }}" aria-label="{{ card.title|tr:lang }}" {% if card.action == 'flash' and offer %}disabled{% endif %}>
+          {% if card.action == 'flash' %}{% icon 'zap' %}{% elif card.action == 'shift' %}{% icon 'users' %}{% elif card.action == 'notify' %}{% icon 'send' %}{% elif card.action == 'audit' %}{% icon 'video' %}{% else %}{% icon 'warehouse' %}{% endif %}
+          {% if card.action == 'flash' and offer %}{% t 'Flash offer active' %}{% else %}{{ card.label|tr:lang }}{% endif %}
+        </button>
+      </form>
+    {% endif %}
+  </section>
+{% endfor %}
+</div>

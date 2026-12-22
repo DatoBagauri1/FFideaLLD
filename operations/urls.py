@@ -1,0 +1,30 @@
+from django.urls import path
+from . import views
+
+urlpatterns = [
+    path("", views.home, name="home"),
+    path("set-language/<str:lang>/", views.set_language, name="set-language"),
+    path("dashboard/", views.dashboard, name="dashboard"),
+    path("dashboard/metrics/", views.metrics, name="metrics"),
+    path("dashboard/export/", views.export, name="export"),
+    path("dashboard/action/<slug:action>/", views.action, name="action"),
+    path("dashboard/activity/", views.activity, name="activity"),
+    path("dashboard/audit/", views.audit, name="audit"),
+    path("architecture/", views.architecture, name="architecture"),
+    path("workshop/", views.workshop, name="workshop"),
+    path("workshop/<int:number>/", views.bay, name="bay"),
+    path("workshop/<int:number>/finding/", views.finding, name="finding"),
+    path("workshop/media/<int:pk>/", views.media, name="media"),
+    path("pickup/<uuid:key>/", views.pickup, name="pickup"),
+    path("appointments/", views.appointments, name="appointments"),
+    path("api/eta/", views.estimate, name="estimate"),
+    path("book/", views.booking, name="book"),
+    path("portal/", views.demo_portal, name="demo-portal"),
+    path("portal/<uuid:token>/", views.portal, name="portal"),
+    path("portal/<uuid:token>/status/", views.portal, name="status"),
+    path("portal/<uuid:token>/report/", views.portal, {"tab":"report"}, name="report"),
+    path("portal/<uuid:token>/approve/", views.approve, name="approve"),
+    path("portal/<uuid:token>/checkout/", views.checkout, name="checkout"),
+    path("portal/<uuid:token>/qr/", views.qr, name="qr"),
+    path("portal/<uuid:token>/media/<int:pk>/", views.media, name="portal-media"),
+]

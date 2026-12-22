@@ -1,0 +1,25 @@
+<div class="board">
+{% regroup bays by zone as groups %}
+{% for group in groups %}
+<section>
+  <div class="panel-title">
+    <h2>{% if forloop.first %}{% t 'Express zone' %}{% else %}{% t 'Complex zone' %}{% endif %}</h2>
+    <span class="meta">{% if forloop.first %}{{ express_staff }}{% else %}{{ complex_staff }}{% endif %} {% t 'mechanics' %}</span>
+  </div>
+  <div class="baygrid">
+  {% for bay in group.list %}{% with j=bay.job %}
+    <a class="panel bay-card {{ j.status|default:'empty' }}" x-show="filter==='all'||filter==='{% if j %}busy{% else %}free{% endif %}'" href="{% url 'bay' bay.number %}"
+       title="{{ j.get_status_display|default:'Available'|tr:lang }}{% if j %} · {{ j.service.name|tr:lang }} · {{ j.mechanic.name|mechanic_name:lang }} · {{ j.reference }}{% endif %}">
+      <div class="spread"><strong>{% if forloop.parentloop.first %}E{% else %}C{% endif %}-{{ bay.number|stringformat:'02d' }}</strong>
+      {% if j %}<small {% if j.late %}class="late"{% endif %}>{{ j.eta|date:'H:i' }}</small>{% else %}{% icon 'plus' %}{% endif %}</div>
+      <span class="bay-model">{{ j.vehicle.model|default:'Available'|tr:lang }}</span>
+      {% if j %}<span class="sr-only">{{ j.reference }} · {{ j.get_status_display|tr:lang }}</span>
+        {% if j.recommendations.all %}<div class="decisions">{% for item in j.recommendations.all %}<span class="{{ item.decision }}" title="{{ item.report.title|tr:lang }} · {{ item.get_decision_display|tr:lang }}" aria-label="{{ item.get_decision_display|tr:lang }}">{% if item.decision == 'pending' %}{% icon 'clock-3' 14 %}{% elif item.decision == 'approved' %}{% icon 'circle-check' 14 %}{% else %}{% icon 'circle-dashed' 14 %}{% endif %}</span>{% endfor %}</div>{% endif %}
+      {% endif %}
+    </a>
+  {% endwith %}{% endfor %}
+  </div>
+</section>
+{% endfor %}
+<div class="subhead">{{ occupied }} {% t 'occupied' %} · {{ free }} {% t 'available' %} · {{ queue }} {% t 'awaiting check-in' %}</div>
+</div>

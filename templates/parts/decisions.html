@@ -1,0 +1,4 @@
+{% if job %}<div class="record spread"><span>{% t 'ETA' %} {{ job.eta|date:"H:i" }}</span><strong>{{ job.total|money }} {% t 'GEL' %}</strong></div>
+{% for r in job.reports.all %}<div class="record spread"><div><strong>{{ r.title|tr:lang }}</strong><p>{{ r.description|tr:lang }}</p>{% if r.item %}<small>{{ r.item.cost|money }} {% t 'GEL' %} · {{ r.item.minutes }} {% t 'min' %}</small>{% endif %}</div>
+<span class="badge {{ r.item.decision|default:'ok' }}">{{ r.item.get_decision_display|default:'OK'|tr:lang }}</span></div>
+{% empty %}<p>{% t 'New findings will appear here.' %}</p>{% endfor %}{% else %}<p>{% t 'Job completed. Refresh for the current assignment.' %}</p>{% endif %}

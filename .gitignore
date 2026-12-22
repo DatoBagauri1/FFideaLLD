@@ -1,0 +1,9 @@
+.venv/
+*.sqlite3*
+.env
+media/
+staticfiles/
+__pycache__/
+*.py[cod]
+.test-artifacts/
+*.log

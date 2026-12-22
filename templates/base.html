@@ -1,0 +1,58 @@
+{% load static %}<!doctype html>
+<html lang="{{ lang }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <title>{% block title %}{% t 'Operations dashboard' %}{% endblock %} · MotionCare</title>
+  <link rel="icon" href="{% static 'mark.svg' %}">
+  <link rel="preload" href="{% static 'vendor/inter.woff2' %}" as="font" type="font/woff2" crossorigin>
+  {% if lang == 'ka' %}
+  <link rel="preload" href="{% static 'vendor/noto-ka.woff2' %}" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Georgian:wght@400..750&amp;display=swap" media="print" onload="this.media='all'">
+  {% endif %}
+  <link rel="stylesheet" href="{% static 'app.css' %}">
+  {{ client_labels|json_script:"ui-labels" }}
+  <script defer src="{% static 'vendor/htmx.js' %}"></script>
+  <script defer src="{% static 'app.js' %}"></script>
+  {% block head %}{% endblock %}
+  <script defer src="{% static 'vendor/alpine.js' %}"></script>
+</head>
+<body data-page="{{ page }}" {% if demo %}data-demo="true"{% endif %}>
+<header class="topbar">
+  <div class="top-inner">
+    <a class="brand" href="{% url 'home' %}"><img src="{% static 'mark.svg' %}" alt="">MotionCare</a>
+    <nav class="roles" aria-label="{% t 'Switch view' %}">
+      <a href="{% url 'book' %}" {% if page == 'book' or page == 'portal' %}aria-current="page"{% endif %}>{% icon 'car-front' %}{% t 'Customer' %}</a>
+      <a href="{% if not role %}{% url 'login' %}?next={% endif %}{% url 'workshop' %}" {% if page == 'workshop' or page == 'appointments' or payment %}aria-current="page"{% endif %}>{% icon 'wrench' %}{% t 'Workshop' %}</a>
+      {% if manager or not role %}<a href="{% if not role %}{% url 'login' %}?next={% endif %}{% url 'dashboard' %}" {% if page == 'dashboard' or page == 'audit' or page == 'activity' %}aria-current="page"{% endif %}>{% icon 'layout-dashboard' %}{% t 'Manager' %}</a>{% endif %}
+    </nav>
+    <div class="tools">
+      <button type="button" class="bare help-trigger" aria-label="{% t 'Help' %}" title="{% t 'Help' %}" aria-haspopup="dialog" aria-controls="guide">{% icon 'circle-help' 20 %}</button>
+      {% include 'parts/languages.html' with switcher='language-pill' %}
+      <div class="relative" x-data="{open:false}" @click.outside="open=false" @keydown.escape.window="open=false">
+        <button class="bare menu-trigger" @click="open=!open" :aria-expanded="open" aria-label="{% t 'More options' %}">{% icon 'menu' 19 %}</button>
+        <div class="popover menu" x-show="open" x-cloak>
+          {% if role %}<div class="identity"><strong>{{ operator|tr:lang }}</strong><small>{{ role|tr:lang }}{% if demo %} · {% t 'Local demo' %}{% endif %}</small></div>{% endif %}
+          <a href="{% url 'book' %}">{% icon 'calendar-plus' %}{% t 'New booking' %}</a>
+          {% if role %}<a href="{% url 'appointments' %}">{% icon 'calendar-days' %}{% t 'Appointments' %}</a>{% endif %}
+          {% if manager %}
+          <a href="{% url 'demo-portal' %}">{% icon 'car-front' %}{% t 'Customer portal' %}</a>
+          <a href="{% url 'activity' %}">{% icon 'history' %}{% t 'Action log' %}</a>
+          <a href="{% url 'audit' %}">{% icon 'video' %}{% t 'Media audit' %}</a>
+          {% endif %}
+          {% if role %}<a href="{% url 'architecture' %}">{% icon 'network' %}{% t 'Architecture' %}</a>{% endif %}
+          {% if user.is_authenticated %}<form method="post" action="{% url 'logout' %}">{% csrf_token %}<button>{% icon 'log-out' %} {% t 'Sign out' %}</button></form>
+          {% else %}<a href="{% url 'login' %}">{% icon 'log-in' %}{% t 'Staff sign-in' %}</a>{% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+<main>
+  <div id="offline" hidden>{% t 'Offline · Showing the last loaded view. Record changes on the continuity sheet until service returns.' %}</div>
+  {% for message in messages %}<div class="notice {{ message.tags }}" role="status" x-data="{visible:true}" x-show="visible"><span>{{ message|detail:lang }}</span><button class="bare" aria-label="{% t 'Dismiss' %}" @click="visible=false">{% icon 'x' %}</button></div>{% endfor %}
+  {% block content %}{% endblock %}
+</main>
+{% include 'parts/guide.html' %}
+</body></html>

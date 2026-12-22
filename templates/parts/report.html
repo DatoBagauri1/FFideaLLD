@@ -1,0 +1,26 @@
+<div class="stack">
+  {% if error %}<div class="notice error" role="alert">{{ error|tr:lang }}</div>{% endif %}
+  <div class="panel spread"><span>{{ pending }} {% t 'pending' %} · {% if job.status == 'ready' %}{% t 'Ready' %}{% else %}{% t 'ETA' %} {{ job.eta|date:"H:i" }}{% endif %}</span><a class="text-link" href="{% url 'checkout' job.token %}">{% t 'Invoice' %} · {{ job.total|money }} {% t 'GEL' %}</a></div>
+  <div class="gallery">
+    {% for r in job.reports.all %}
+    <article class="panel finding">
+      {% include 'parts/media.html' %}
+      <div class="finding-body"><div class="spread"><h2>{{ r.title|tr:lang }}</h2><span class="badge {{ r.severity }}">{{ r.get_severity_display|tr:lang }}</span></div>
+      <p>{{ r.description|tr:lang }}</p>
+      {% if r.item %}<div class="charges">
+        <div class="spread"><span>{% t 'Parts' %}</span><span>{{ r.item.part_cost|money }} {% t 'GEL' %}</span></div>
+        <div class="spread"><span>{% t 'Labor' %}</span><span>{{ r.item.labor_cost|money }} {% t 'GEL' %}</span></div>
+        <div class="spread total"><strong>+{{ r.item.minutes }} {% t 'min' %}</strong><strong>{{ r.item.cost|money }} {% t 'GEL' %}</strong></div>
+      </div>
+      {% if r.item.decision == 'pending' %}
+        <form method="post" action="{% url 'approve' job.token %}" hx-post="{% url 'approve' job.token %}" hx-target="#report" hx-sync="#report:replace" class="actions">
+          {% csrf_token %}<input type="hidden" name="item" value="{{ r.item.pk }}">
+          <button name="choice" value="approved" class="btn primary">{% icon 'check' 17 %} {% t 'Approve' %}</button>
+          <button name="choice" value="deferred" class="btn">{% t 'Defer' %}</button>
+        </form>
+      {% else %}<div class="badge {{ r.item.decision }}">{% icon 'check' 16 %} {{ r.item.get_decision_display|tr:lang }}</div>{% endif %}
+      {% else %}<span class="badge good">{% t 'No work needed' %}</span>{% endif %}</div>
+    </article>
+    {% empty %}<p>{% t 'No findings have been shared yet.' %}</p>{% endfor %}
+  </div>
+</div>

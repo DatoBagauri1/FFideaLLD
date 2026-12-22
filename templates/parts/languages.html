@@ -1,0 +1,5 @@
+<div class="{{ switcher }}" role="group" aria-label="{% t 'Language' %}">
+  <a href="{% url 'set-language' 'ka' %}" lang="ka" hreflang="ka" title="ქართული" {% if lang == 'ka' %}aria-current="true"{% endif %}>KA</a>
+  <span aria-hidden="true">|</span>
+  <a href="{% url 'set-language' 'en' %}" lang="en" hreflang="en" title="English" {% if lang == 'en' %}aria-current="true"{% endif %}>EN</a>
+</div>

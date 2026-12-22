@@ -1,0 +1,7 @@
+{% if r.expired %}<div class="no-media">{% t 'Media expired' %}</div>
+{% elif r.demo_image %}<div role="img" aria-label="{{ r.title|tr:lang }}" class="sample {{ r.demo_image }}"></div>
+{% elif r.media_url or r.media %}
+  {% if job %}{% url 'portal-media' job.token r.pk as url %}{% else %}{% url 'media' r.pk as url %}{% endif %}
+  {% if r.video %}<video class="media" controls preload="metadata" src="{{ r.media_url|default:url }}"></video>{% else %}
+  <a href="{{ r.media_url|default:url }}" target="_blank" rel="noreferrer"><img class="media" src="{{ r.media_url|default:url }}" alt="{{ r.title|tr:lang }}" loading="lazy"></a>{% endif %}
+{% else %}<div class="no-media">{% icon 'image' 24 %} {% t 'No media' %}</div>{% endif %}

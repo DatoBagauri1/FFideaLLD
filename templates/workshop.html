@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block title %}{% t 'Bay dispatcher' %}{% endblock %}
+{% block content %}
+<div class="page-heading"><div><h1>{% t 'Bay dispatcher' %}</h1><p>{% t 'Assign vehicles and follow each job from check-in to pickup.' %}</p></div>
+<a class="btn primary" href="{% url 'appointments' %}?status=booked">{% icon 'calendar-clock' %} {% t 'Booking queue' %}</a></div>
+{% include 'parts/tip.html' %}
+<div x-data="{filter:'all'}">
+  <div class="board-toolbar">
+    <div class="tabs"><button :class="{chosen:filter==='all'}" @click="filter='all'">{% t 'All bays' %}</button><button :class="{chosen:filter==='busy'}" @click="filter='busy'">{% t 'Occupied' %}</button><button :class="{chosen:filter==='free'}" @click="filter='free'">{% t 'Available' %}</button></div>
+    {% include 'parts/legend.html' %}
+  </div>
+  <div hx-get="{% url 'workshop' %}" hx-trigger="every 5s">{% include 'parts/board.html' %}</div>
+</div>
+{% endblock %}

@@ -1,0 +1,6 @@
+{% extends 'base.html' %}{% block title %}{% t 'Action log' %}{% endblock %}
+{% block content %}<div class="page-heading"><div><h1>{% t 'Action log' %}</h1><p>{% t 'Expand an entry to review a decision or workshop update.' %}</p></div><a class="btn" href="{% url 'audit' %}">{% icon 'video' 17 %} {% t 'Media audit' %}</a></div>
+<div class="split"><section class="panel"><h2>{% t 'Manager actions' %}</h2>
+{% for row in logs %}<details class="record"><summary><small>{{ row.created|date:"M j, H:i" }} · {{ row.actor|tr:lang }}</small><strong>{{ row.label|tr:lang }}</strong></summary><p>{{ row.detail|detail:lang }}</p></details>{% empty %}<p class="record">{% t 'Actions taken from the dashboard will appear here.' %}</p>{% endfor %}</section>
+<section class="panel"><h2>{% t 'Workshop events' %}</h2><p>{% t 'Messaging, ERP and warehouse delivery are simulated.' %}</p>
+{% for e in events %}<details class="record"><summary><small>{{ e.due|date:"M j, H:i" }} · {{ e.appointment.reference|default:'Center'|tr:lang }} · {% if e.processed %}{% t 'Processed' %}{% else %}{% t 'Scheduled' %}{% endif %}</small></summary><p>{{ e.detail|detail:lang }}</p></details>{% empty %}<p class="record">{% t 'No events yet.' %}</p>{% endfor %}</section></div>{% endblock %}

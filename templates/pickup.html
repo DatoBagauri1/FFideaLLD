@@ -1,0 +1,5 @@
+{% extends 'base.html' %}{% block title %}{% t 'Verify pickup' %}{% endblock %}
+{% block content %}<section class="panel stack narrow"><div><h1>{% t 'Reception pickup' %}</h1><p>{% t 'Verify the vehicle and payment before handing over the keys.' %}</p></div><h2>{{ payment.appointment.vehicle }}</h2>
+<p>{{ payment.appointment.reference }} · {% t '{0} GEL paid via {1} (simulation)' payment.amount|money payment.method %}</p>
+{% if payment.collected_at %}<p>{% t 'Pass used on {0}.' payment.collected_at|date:"M j, H:i" %}</p>
+{% else %}<form method="post">{% csrf_token %}<button class="btn primary">{% t 'Confirm vehicle collected' %}</button></form>{% endif %}</section>{% endblock %}

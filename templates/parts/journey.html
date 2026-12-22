@@ -1,0 +1,10 @@
+<nav class="journey" aria-label="{% t 'Service journey' %}">
+  <a href="{% url 'book' %}" {% if page == 'book' %}aria-current="step"{% endif %}><b>1</b>{% t 'Book' %}</a>
+  {% if job %}
+    <a href="{% url 'status' job.token %}" {% if tab == 'status' %}aria-current="step"{% endif %}><b>2</b>{% t 'Status' %}</a>
+    <a href="{% url 'report' job.token %}" {% if tab == 'report' %}aria-current="step"{% endif %}><b>3</b>{% t 'Report' %}</a>
+    <a href="{% url 'checkout' job.token %}" {% if tab == 'checkout' %}aria-current="step"{% endif %}><b>4</b>{% t 'Checkout' %}</a>
+  {% else %}
+    <span><b>2</b>{% t 'Status' %}</span><span><b>3</b>{% t 'Report' %}</span><span><b>4</b>{% t 'Checkout' %}</span>
+  {% endif %}
+</nav>

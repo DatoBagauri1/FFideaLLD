@@ -1,0 +1,28 @@
+<div class="split">
+  <section class="panel stack invoice"><div class="spread"><h2>{% t 'Service invoice' %}</h2><small>{{ job.reference }}</small></div>
+    <div class="record spread"><span>{{ job.service|tr:lang }}</span><strong>{{ job.price|money }} {% t 'GEL' %}</strong></div>
+    {% if job.discount %}<div class="spread offer"><span>{% t 'Off-peak discount ({0}%) + free QC' job.discount %}</span><span>−{{ job.savings|money }} {% t 'GEL' %}</span></div>{% endif %}
+    {% for item in job.recommendations.all %}{% if item.decision == 'approved' %}<div class="spread"><div>{{ item.report.title|tr:lang }}<br><small>{% t 'Parts' %} {{ item.part_cost|money }} + {% t 'Labor' %} {{ item.labor_cost|money }} {% t 'GEL' %}</small></div><strong>{{ item.cost|money }} {% t 'GEL' %}</strong></div>{% endif %}{% endfor %}
+    <div class="total spread"><h2>{% t 'Total' %}</h2><h2>{{ job.total|money }} {% t 'GEL' %}</h2></div>
+    {% if job.payment %}<span class="badge good">{% t 'Paid with {0} · Simulation' job.payment.method %}</span>
+    {% elif job.status == 'ready' %}
+      <form method="post" class="stack">{% csrf_token %}<p>{% t 'Simulated checkout. No funds will be transferred.' %}</p><div class="actions">{% for method in methods %}<button class="btn primary" name="method" value="{{ method }}">{% t 'Pay with {0}' method %}</button>{% endfor %}</div></form>
+    {% else %}<p>{% t 'Checkout opens when the mechanic marks your vehicle ready.' %}</p>
+      {% if pending %}<a class="text-link" href="{% url 'report' job.token %}">{% if pending == 1 %}{% t 'Review {0} pending recommendation' pending %}{% else %}{% t 'Review {0} pending recommendations' pending %}{% endif %}</a>{% endif %}
+    {% endif %}
+  </section>
+  {% if job.payment %}
+  <div class="stack"><section class="panel stack"><h2>{% t 'Pickup pass' %}</h2>
+    {% if job.payment.collected_at %}<p>{% t 'Vehicle collected on {0}.' job.payment.collected_at|date:"M j, H:i" %}</p>{% else %}
+    <img class="qr" src="{% url 'qr' job.token %}" alt="{% t 'Pickup QR code' %}">
+    <p>{% t 'Show this code at reception. It does not grant workshop access.' %}</p>
+    {% if demo %}<a class="text-link" href="{% url 'pickup' job.payment.pickup %}">{% t 'Simulate reception scan' %}</a>{% endif %}{% endif %}</section>
+    <section class="panel stack"><h2>{% t '48-hour follow-up' %}</h2>
+    {% if job.payment.feedback %}<p>{% t 'Thank you. Your rating of {0}/10 has been recorded.' job.payment.feedback.score %}</p>
+    {% else %}<form method="post" class="stack">{% csrf_token %}
+      <label>{% t 'How likely are you to recommend MotionCare?' %}<select required name="score"><option value="">{% t '0 (unlikely) to 10 (very likely)' %}</option>{% for s in scores %}<option>{{ s }}</option>{% endfor %}</select></label>
+      <label>{% t 'Comments (optional)' %}<textarea name="comment" maxlength="500" rows="2"></textarea></label>
+      <button class="btn primary">{% t 'Submit feedback' %}</button>
+    </form>{% endif %}</section></div>
+  {% else %}<section class="panel stack"><h2>{% icon 'qr-code' %} {% t 'Pickup pass' %}</h2><p>{% t 'Payment unlocks a one-time QR code for reception and a follow-up survey.' %}</p></section>{% endif %}
+</div>
