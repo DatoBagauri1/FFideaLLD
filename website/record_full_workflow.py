@@ -4,7 +4,7 @@
     python -m playwright install chromium
     python record_full_workflow.py
 
-Writes to demo_videos/:  motioncare_full_workflow.webm, motioncare_full_workflow.mp4, chapters.txt
+Writes to ../assets/videos/:  motioncare_full_workflow.webm, motioncare_full_workflow.mp4, chapters.txt
 
 By default the script starts its own copy of the site with a freshly seeded throwaway
 database and deletes it afterwards, so db.sqlite3 and media/ are never opened. That copy
@@ -37,7 +37,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parent
-OUTPUT = ROOT / "demo_videos"
+OUTPUT = ROOT.parent / "assets" / "videos"
 NAME = "motioncare_full_workflow"
 SIZE = {"width": 1280, "height": 720}
 FPS = 30

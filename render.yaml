@@ -13,10 +13,13 @@ services:
     runtime: python
     plan: free
     region: frankfurt
+    rootDir: website  # Commands below run in this folder, and only changes in it trigger a deploy.
     buildCommand: bash build.sh
     startCommand: gunicorn motioncare.wsgi:application --bind 0.0.0.0:$PORT --threads 4
     healthCheckPath: /login/
     envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.11"
       - key: DJANGO_DEBUG
         value: "0"
       - key: DJANGO_SECRET_KEY

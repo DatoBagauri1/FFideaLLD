@@ -28,7 +28,7 @@ from urllib.parse import urlsplit
 from playwright.async_api import Browser, Locator, Page, async_playwright, expect
 
 BASE = "http://127.0.0.1:8000"
-OUTPUT = Path(__file__).resolve().parent / "demo_videos"
+OUTPUT = Path(__file__).resolve().parent.parent / "assets" / "videos"
 SIZE = {"width": 1280, "height": 720}
 NAMES = ("01_client_workflow", "02_workshop_workflow", "03_manager_workflow")
 
