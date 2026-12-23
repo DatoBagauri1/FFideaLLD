@@ -42,7 +42,7 @@ apart from the simulated locker scan.
 5. **Manager**
    - **Today:** KPIs that are off target come first, each with one action. Try **Send afternoon offer**.
    - **Bays:** the customer's car has an orange outline. Tap any bay for details.
-   - **Plan:** the case's P&L, EBITDA, ₾300k investment and 9-month payback.
+   - **Plan:** the two-year P&L, EBITDA, ₾285k investment and 8-month payback from the pitch deck.
 6. **Mechanic**
    - Turn off **Workshop Wi-Fi** in the demo controls, then record findings or finish a stage. Work is saved on the tablet.
    - Turn it back on. Everything is sent in order and the customer gets the updates.
@@ -89,7 +89,7 @@ Most figures in the app come straight from the case:
 - **Centre:** 25 bays (8 Express / 17 Complex), 40 mechanics.
 - **2026 KPIs:** 61% utilization, 52 min wait, 62% on-time, 12% upsell, NPS 70.
 - **Booking flow:** the 09–19 flow split, 38/27/15/14/9 → 22/22/21/20/18.
-- **Investment and returns:** the ₾300k investment, P&L, EBITDA and payback.
+- **Investment and returns:** the ₾300k investment limit from the case. The ₾285k budget, two-year P&L, EBITDA and payback match the pitch deck (slide 10).
 
 Assumptions made for the prototype (also listed on the Plan screen):
 
