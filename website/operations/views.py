@@ -91,7 +91,7 @@ def export(request):
     write_labels("Window", "2026 baseline", "Balanced target")
     writer.writerows(zip(services.WINDOWS, services.BASELINE, services.TARGET))
     write_labels("Year", "EBITDA (GEL)")
-    writer.writerows([(2026, -450000), (2027, 184000), (2028, 892000)])
+    writer.writerows([(2026, -450000), (2027, 66000), (2028, 758000)])
     return response
 
 

@@ -24,7 +24,7 @@
     <section class="panel graph">
       <div class="panel-title"><h2>{% t 'Financial turnaround' %}</h2><span class="margin-target">{% icon 'trending-up' 15 %}{% t '9.1% margin' %}</span></div>
       <div class="legend">{% t 'EBITDA (GEL)' %} <span class="bullet">·</span>{% t '24-month outlook' %}</div>
-      <div class="plot"><canvas id="profitChart" role="img" aria-label="{% t 'EBITDA. 2026 minus 450 thousand, 2027 plus 184 thousand, 2028 plus 892 thousand GEL.' %}"></canvas></div>
+      <div class="plot"><canvas id="profitChart" role="img" aria-label="{% t 'EBITDA. 2026 minus 450 thousand, 2027 plus 66 thousand, 2028 plus 758 thousand GEL.' %}"></canvas></div>
     </section>
   </div>
   <div hx-get="{% url 'workshop' %}?strip=1" hx-trigger="every 8s [!document.hidden]" hx-swap="innerHTML">{% include 'parts/strip.html' %}</div>

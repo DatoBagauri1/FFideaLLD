@@ -46,7 +46,7 @@ new Chart(document.getElementById('loadChart'),{
 new Chart(document.getElementById('profitChart'),{
   type:'bar',
   data:{labels:['2026','2027','2028'],datasets:[{
-    label:labels.profit,data:[-450,184,892],
+    label:labels.profit,data:[-450,66,758],
     backgroundColor:['#CB7B7B',teal,teal],
     borderRadius:4,barPercentage:.64,categoryPercentage:.89,maxBarThickness:88
   }]},

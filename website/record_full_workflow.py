@@ -685,7 +685,7 @@ async def tell_story(cam, staff, site, set_time):
     await cam.say("მიზანი: დილის პიკი 38-დან 23 ავტომობილამდე, დატვირთვა დღეზე ნაწილდება")
     await cam.hover_chart("#loadChart", 0, 1.9)
     await cam.hover_chart("#loadChart", 3, 1.4)
-    await cam.say("ფინანსური პროგნოზი: −450 ათასი ₾-დან +892 ათას ₾-მდე")
+    await cam.say("ფინანსური პროგნოზი: −450 ათასი ₾-დან +758 ათას ₾-მდე")
     await cam.hover_chart("#profitChart", 0, 1.4)
     await cam.hover_chart("#profitChart", 2, 1.8)
     await cam.scroll(0)
