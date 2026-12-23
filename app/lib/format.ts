@@ -49,6 +49,20 @@ export function dayLabel(offsetDays: number) {
   return `${DAYS[d.getDay()]} ${d.getDate()} ${MONTHS[d.getMonth()]}`;
 }
 
+/** "2026-06-14" → "14 Jun 2026". Read by hand, so the day never shifts with the time zone. */
+export function dayDate(iso: string) {
+  const [y, m, d] = iso.split('-').map(Number);
+  return `${d} ${MONTHS[m - 1]} ${y}`;
+}
+
+/** The local calendar day as "2026-06-14". */
+export function isoDay(d = new Date()) {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+/** The note under a priced line of work. */
+export const partsAndLabour = (parts: number, labor: number) => (parts ? `Parts ${gel(parts)}, labour ${gel(labor)}` : 'Labour only');
+
 export function realClock() {
   const d = new Date();
   return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;

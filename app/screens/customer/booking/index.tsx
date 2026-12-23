@@ -11,6 +11,7 @@ import { bestOffPeak, predictEta, priceSummary } from '@/lib/logic';
 import { STAGE_LABEL } from '@/lib/status';
 import { useApp } from '@/store/useAppStore';
 import { Estimate } from './Estimate';
+import { HistoryLink } from './HistoryLink';
 import { ServiceList } from './ServiceList';
 import { SlotPicker } from './SlotPicker';
 import { SwitchOffer } from './SwitchOffer';
@@ -19,13 +20,16 @@ import { VehicleList } from './VehicleList';
 export function BookingScreen() {
   const draft = useApp((s) => s.draft);
   const stage = useApp((s) => s.job?.stage);
+  const jobVehicleId = useApp((s) => s.job?.vehicleId);
   const setVehicle = useApp((s) => s.setVehicle);
   const toggleService = useApp((s) => s.toggleService);
   const selectSlot = useApp((s) => s.selectSlot);
   const confirmBooking = useApp((s) => s.confirmBooking);
   const clearJob = useApp((s) => s.clearJob);
 
-  if (stage) return <ActiveVisit stage={STAGE_LABEL[stage]} finished={stage === 'collected'} onBookAgain={clearJob} />;
+  if (stage && jobVehicleId) {
+    return <ActiveVisit stage={STAGE_LABEL[stage]} finished={stage === 'collected'} vehicleId={jobVehicleId} onBookAgain={clearJob} />;
+  }
 
   const { serviceIds, slotId } = draft;
   const vehicle = VEHICLE_MAP[draft.vehicleId];
@@ -66,6 +70,7 @@ export function BookingScreen() {
     >
       <Section title="Your car">
         <VehicleList value={vehicle.id} onChange={setVehicle} />
+        <HistoryLink vehicleId={vehicle.id} />
       </Section>
       <Section title="What it needs">
         <ServiceList selected={serviceIds} onToggle={toggleService} />
@@ -94,7 +99,17 @@ export function BookingScreen() {
   );
 }
 
-function ActiveVisit({ stage, finished, onBookAgain }: { stage: string; finished: boolean; onBookAgain: () => void }) {
+function ActiveVisit({
+  stage,
+  finished,
+  vehicleId,
+  onBookAgain,
+}: {
+  stage: string;
+  finished: boolean;
+  vehicleId: string;
+  onBookAgain: () => void;
+}) {
   return (
     <View className="flex-1 justify-center px-8">
       <Txt v="title" accessibilityRole="header">
@@ -108,6 +123,14 @@ function ActiveVisit({ stage, finished, onBookAgain }: { stage: string; finished
         style={{ marginTop: 24, alignSelf: 'flex-start' }}
         onPress={finished ? onBookAgain : () => router.navigate('/status')}
       />
+      {finished ? (
+        <Button
+          title="See repair history"
+          variant="quiet"
+          style={{ marginTop: 8, alignSelf: 'flex-start' }}
+          onPress={() => router.push(`/history/${vehicleId}`)}
+        />
+      ) : null}
     </View>
   );
 }

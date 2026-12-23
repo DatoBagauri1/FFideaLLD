@@ -25,11 +25,14 @@ Checks: `npm run typecheck` and `npm run lint`.
 ## Five-minute demo script
 
 The name at the top right ("Customer", "Manager", "Mechanic") opens the **demo controls**: switch role, cut the
-workshop Wi-Fi, pause the simulation, jump to the next step, or start over. Nothing else on screen is demo-only,
+workshop Wi-Fi, pause the simulation, switch between a returning and a new customer, jump to the next step, or start over. Nothing else on screen is demo-only,
 apart from the simulated locker scan.
 
 1. **Book (Customer)**
    - The Prius and "Oil and filters" are already picked, with a 10:00 drop-off in the busy morning.
+   - **Prius repair history** under the cars opens its past visits: in June the mechanic advised new front brake pads.
+     The Hyundai has never been in, so it shows the empty history. Turning off **Returning customer** in the demo
+     controls empties all three.
    - Tap **Switch to 13:00**. The price drops 10% and the visit gets shorter.
    - Tap **Book 13:00**.
 2. **Status**
@@ -49,6 +52,7 @@ apart from the simulated locker scan.
 7. **Pay**
    - Pay (no money is taken), then use the pickup code. **Simulate scan at locker** collects the car.
    - Rate the visit. The score feeds the manager's NPS.
+   - The visit is now in the car's repair history: **Book** shows **See repair history**.
 
 ## Project structure
 

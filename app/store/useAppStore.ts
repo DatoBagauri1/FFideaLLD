@@ -21,10 +21,12 @@ export const useApp = create<AppState>()((set, get) => {
 
     setRole: (role) => set({ role }),
     setAutopilot: (autopilot) => set({ autopilot }),
+    setReturning: (returning) => set({ returning }),
     dismissNotification: (id) =>
       set((s) => ({ notifications: s.notifications.map((n) => (n.id === id ? { ...n, dismissed: true } : n)) })),
 
-    resetDemo: () => set({ ...createInitial(), role: get().role }),
+    // Like the role, the kind of customer is a choice of the presenter, so starting over keeps it.
+    resetDemo: () => set({ ...createInitial(), role: get().role, returning: get().returning }),
   };
 });
 

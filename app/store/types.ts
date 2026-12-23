@@ -1,4 +1,4 @@
-import type { ActivityEvent, AppNotification, Bay, Decision, Job, KpiId, KpiState, Role, ServiceId, SyncItem } from '@/types';
+import type { ActivityEvent, AppNotification, Bay, Decision, Job, KpiId, KpiState, PastVisit, Role, ServiceId, SyncItem } from '@/types';
 
 export interface Draft {
   vehicleId: string;
@@ -21,6 +21,10 @@ export interface AppData {
   draft: Draft;
   job: Job | null;
   seenFindings: number;
+  /** Visits finished during the demo. Each is added when its car is collected. */
+  visits: PastVisit[];
+  /** A returning customer also has the workshop's earlier records. A new one starts with none. */
+  returning: boolean;
   bays: Bay[];
   occTarget: number;
   kpis: Record<KpiId, KpiState>;
@@ -55,6 +59,7 @@ export interface AppActions {
   captureFinding: (fid: string) => void;
   advanceStage: () => void;
   setAutopilot: (v: boolean) => void;
+  setReturning: (v: boolean) => void;
   setOnline: (v: boolean) => void;
   triggerAction: (id: KpiId) => void;
   dismissNotification: (id: string) => void;

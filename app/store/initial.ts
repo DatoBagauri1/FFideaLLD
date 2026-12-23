@@ -18,6 +18,8 @@ export function createInitial(): AppData {
     draft: { vehicleId: 'v1', serviceIds: ['oil'], slotId: '10:00' },
     job: null,
     seenFindings: 0,
+    visits: [],
+    returning: true,
     bays: INITIAL_BAYS.map((b) => ({ ...b })),
     occTarget: 0.6,
     kpis,

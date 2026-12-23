@@ -46,6 +46,7 @@ export default function RootLayout() {
           <Stack screenOptions={{ headerShown: false, animation: 'fade', contentStyle: { backgroundColor: colors.ground } }}>
             <Stack.Screen name="demo" options={SHEET} />
             <Stack.Screen name="bay/[id]" options={SHEET} />
+            <Stack.Screen name="history/[vehicleId]" options={SHEET} />
           </Stack>
         </ThemeProvider>
       </SafeAreaProvider>

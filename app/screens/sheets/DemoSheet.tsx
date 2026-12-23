@@ -26,8 +26,10 @@ export function DemoSheet() {
   const held = useApp((s) => !!s.job?.queuedStage);
   const online = useApp((s) => s.online);
   const autopilot = useApp((s) => s.autopilot);
+  const returning = useApp((s) => s.returning);
   const setOnline = useApp((s) => s.setOnline);
   const setAutopilot = useApp((s) => s.setAutopilot);
+  const setReturning = useApp((s) => s.setReturning);
   const advanceStage = useApp((s) => s.advanceStage);
   const resetDemo = useApp((s) => s.resetDemo);
 
@@ -66,6 +68,7 @@ export function DemoSheet() {
         <Group>
           <ToggleRow label="Workshop Wi-Fi" note="Turn off to show tablets working offline" value={online} onChange={setOnline} />
           <ToggleRow label="Move the visit along" note={`One second is ${DEMO_MIN_PER_TICK} workshop minutes`} value={autopilot} onChange={setAutopilot} />
+          <ToggleRow label="Returning customer" note="Turn off to show a customer with no past repairs" value={returning} onChange={setReturning} />
         </Group>
         <View className="mt-4 flex-row flex-wrap" style={{ gap: 8 }}>
           <Button title="Next step" variant="secondary" disabled={!stage || !isTimed(stage) || held} style={{ flexGrow: 1 }} onPress={advanceStage} />

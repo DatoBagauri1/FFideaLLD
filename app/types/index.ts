@@ -116,6 +116,32 @@ export interface Job {
   nps: number | null;
 }
 
+// ─── Repair history ───────────────────────────────────────────────
+/** One piece of work done on a visit, parts and labour itemised. */
+export interface VisitLine {
+  title: string;
+  parts: number;
+  labor: number;
+}
+
+/** Something the mechanic advised that the customer chose not to have done then. */
+export interface AdvisedItem {
+  title: string;
+  severity: Severity;
+}
+
+/** A finished visit in a car's repair history. */
+export interface PastVisit {
+  id: string;
+  vehicleId: string;
+  date: string; // calendar day, "2026-06-14"
+  mileageKm: number;
+  mechanic: string;
+  lines: VisitLine[];
+  discount: number;
+  advised: AdvisedItem[];
+}
+
 // ─── Workshop ─────────────────────────────────────────────────────
 export type BayStatus = 'occupied' | 'awaiting' | 'qc' | 'idle';
 

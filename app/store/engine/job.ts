@@ -1,5 +1,6 @@
 import { FINDINGS, FINDING_MAP, SEVERITY_LABEL } from '@/data/findings';
 import { VEHICLE_MAP } from '@/data/vehicles';
+import { visitFromJob } from '@/lib/history';
 import { isTimed, stageStartMin } from '@/lib/logic';
 import { uid } from '@/lib/random';
 import { STAGE_LABEL } from '@/lib/status';
@@ -125,6 +126,7 @@ export function createJobEngine({ set, get, notify, log, patchBay }: StoreContex
         log(`${v.plate} passed final check and is in Lane B`, 'mechanic', 'success');
         break;
       case 'collected':
+        set((s) => (s.visits.some((x) => x.id === j.id) ? {} : { visits: [...s.visits, visitFromJob(j)] }));
         log(`${v.plate} collected from locker B-07`, 'customer', 'success');
         break;
     }
