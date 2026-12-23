@@ -682,7 +682,7 @@ async def tell_story(cam, staff, site, set_time):
     await cam.spot(find(".notice.success"), flash, pad=4)
     await cam.pause(2.6)
     await cam.scroll(find(".graphs"), 92)
-    await cam.say("მიზანი: დილის პიკი 38-დან 23 ავტომობილამდე, დატვირთვა დღეზე ნაწილდება")
+    await cam.say("მიზანი: დილის პიკი 38-დან 22 ავტომობილამდე, დატვირთვა დღეზე ნაწილდება")
     await cam.hover_chart("#loadChart", 0, 1.9)
     await cam.hover_chart("#loadChart", 3, 1.4)
     await cam.say("ფინანსური პროგნოზი: −450 ათასი ₾-დან +758 ათას ₾-მდე")

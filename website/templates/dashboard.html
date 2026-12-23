@@ -18,7 +18,7 @@
     <section class="panel graph">
       <div class="panel-title"><h2>{% t 'Daily load distribution' %}</h2><span class="meta">{% icon 'car-front' 17 %} {% t '103 cars/day' %}</span></div>
       <div class="legend"><span><i class="key"></i>{% t '2026 baseline' %}</span><span><i class="key dashed"></i>{% t 'Balanced target' %}</span></div>
-      <div class="plot"><canvas id="loadChart" role="img" aria-label="{% t 'Cars per two hours. Baseline 38, 27, 15, 14, 9. Balanced target 23, 22, 21, 20, 17.' %}"></canvas></div>
+      <div class="plot"><canvas id="loadChart" role="img" aria-label="{% t 'Cars per two hours. Baseline 38, 27, 15, 14, 9. Balanced target 22, 22, 21, 20, 18.' %}"></canvas></div>
       {{ baseline|json_script:"baseline" }}{{ target|json_script:"target" }}
     </section>
     <section class="panel graph">

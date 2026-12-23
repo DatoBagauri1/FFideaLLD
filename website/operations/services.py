@@ -14,7 +14,7 @@ from .models import (
 from .tasks import event
 
 BASELINE = [38, 27, 15, 14, 9]
-TARGET = [23, 22, 21, 20, 17]
+TARGET = [22, 22, 21, 20, 18]
 WINDOWS = ["09–11", "11–13", "13–15", "15–17", "17–19"]
 
 
